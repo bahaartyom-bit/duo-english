@@ -1535,12 +1535,13 @@ const PLAN_A = [
 ];
 
 // Уроки Артура строятся из материалов той же книги; имя и мужские формы — его
-function buildArturLessons() {
+// conv — замена имени (по умолчанию под Артура; Валентина берёт уроки 4–24 отсюда со своей заменой)
+function buildArturLessons(conv) {
   const C = window.LESSONS_C;
-  const forArtur = obj => JSON.parse(JSON.stringify(obj)
+  const forArtur = conv || (obj => JSON.parse(JSON.stringify(obj)
     .replace(/N-I-L-U-F-A-R/g, "A-R-T-U-R").replace(/NILUFAR/g, "ARTUR").replace(/Nilufar/g, "Artur").replace(/Нилюфар/g, "Артур")
     .replace(/студентка/g, "студент").replace(/Студентка/g, "Студент").replace(/узбечка \/ узбек/g, "узбек").replace(/узбечка/g, "узбек")
-    .replace(/Я рада/g, "Я рад").replace(/очень рада/g, "очень рад").replace(/русская\?/g, "русский?"));
+    .replace(/Я рада/g, "Я рад").replace(/очень рада/g, "очень рад").replace(/русская\?/g, "русский?")));
   const c2 = C[2], c3 = C[3];
   const merged = {
     goal: ["Dars oxirida 0–20 sonlarni, yoshingizni, qayerdan ekaningizni ayta olasiz va «Are you...? / Is he...?» savollarini bera olasiz.",
@@ -1562,6 +1563,7 @@ function buildArturLessons() {
   const FROM_K = { 16: 5, 19: 4, 20: 6, 21: 7, 22: 9, 23: 11, 24: 13 }; // номер урока Камилы
   if (typeof kAll === "function") { const K = kAll(); for (const [a, kn] of Object.entries(FROM_K)) if (K[kn - 4]) out[a] = kLesson(K[kn - 4]); }
   for (const [n, r] of Object.entries(A_READ)) if (out[n] && !out[n].reading) out[n].reading = Object.assign({ kr: true }, r);
+  for (const [n, r] of Object.entries(A_LISTEN)) if (out[n] && !out[n].listening) out[n].listening = Object.assign({ kr: true }, r);
   return out;
 }
 
@@ -1618,6 +1620,44 @@ const A_READ = {
   18: { t: "A weekend in Samarkand", x: ["It's Saturday. Artur and his family are in Samarkand. The weather is sunny and warm. They are visiting Dilnoza's parents.", "Every year they come here in spring. Today Timur is playing with his cousins, Dilnoza is cooking with her mother, and Artur is taking photos. He can take very good photos!"],
     tf: [["The weather is sunny.", "True"], ["They are visiting Artur's parents.", "False"], ["They come to Samarkand every spring.", "True"], ["Artur is cooking.", "False"]],
     mc: [["Who is Timur playing with?", "his cousins", "his friends", "his grandfather"], ["What is Artur doing?", "taking photos", "cooking", "sleeping"], ["When do they come to Samarkand?", "every spring", "every winter", "every month"]] },
+};
+
+// Listening для уроков Артура старого формата (у 16, 19–24 Listening уже есть). Свои диалоги, уровень Beginner.
+const A_LISTEN = {
+  1: { t: "At the hotel", s: [["Receptionist", "Good morning! What's your name, please?"], ["Artur", "Hello. My name is Artur Ivanov."], ["Receptionist", "Nice to meet you, Mr Ivanov. Are you from Russia?"], ["Artur", "No, I'm not. I'm from Uzbekistan."], ["Receptionist", "Welcome! Your room is number five."], ["Artur", "Thank you. Goodbye!"]],
+    mc: [["What is Artur's surname?", "Ivanov", "Petrov", "Smith"], ["Where is Artur from?", "Uzbekistan", "Russia", "England"], ["What is his room number?", "five", "nine", "two"]], c: [["The conversation is in the ___.", "morning"], ["The receptionist says: Nice to ___ you.", "meet"]] },
+  2: { t: "A new student", s: [["Teacher", "Hello! What's your name?"], ["Maria", "I'm Maria. I'm from Brazil."], ["Teacher", "How old are you, Maria?"], ["Maria", "I'm twenty-two."], ["Teacher", "And what's your phone number?"], ["Maria", "It's 0-9-8, 4-5-7, 1-3."], ["Teacher", "Thank you. Is your friend from Brazil too?"], ["Maria", "No, she isn't. She's from Spain."]],
+    mc: [["Where is Maria from?", "Brazil", "Spain", "Italy"], ["How old is Maria?", "twenty-two", "twelve", "twenty"], ["Where is Maria's friend from?", "Spain", "Brazil", "Japan"]], c: [["Maria's phone number starts with 0-9-___.", "8|eight"], ["Maria's friend is a ___ (man/woman).", "woman|girl"]] },
+  3: { t: "What's your job?", s: [["Anna", "Hi, I'm Anna. What do you do, Artur?"], ["Artur", "I'm an engineer. And you?"], ["Anna", "I'm a nurse. I work in a hospital."], ["Artur", "Is your husband a nurse too?"], ["Anna", "No, he isn't. He's a taxi driver."], ["Artur", "My wife is a teacher. She's at school now."]],
+    mc: [["What is Anna's job?", "a nurse", "a teacher", "an engineer"], ["What is Anna's husband?", "a taxi driver", "a nurse", "a doctor"], ["Where is Artur's wife now?", "at school", "at home", "in a hospital"]], c: [["Anna works in a ___.", "hospital"], ["Artur is an ___.", "engineer"]] },
+  4: { t: "Who is it?", s: [["Lena", "Who is this in the photo, Artur?"], ["Artur", "That's my brother, Oleg."], ["Lena", "He's very tall! Has he got blue eyes?"], ["Artur", "No, he hasn't. He's got green eyes and short brown hair."], ["Lena", "Has he got a beard?"], ["Artur", "Yes, he has. A small black beard."]],
+    mc: [["Who is in the photo?", "Artur's brother", "Artur's father", "Artur's son"], ["What colour are Oleg's eyes?", "green", "blue", "brown"], ["What has Oleg got?", "a small black beard", "long hair", "glasses"]], c: [["The brother's name is ___.", "Oleg"], ["Oleg is very ___.", "tall"]] },
+  5: { t: "Can you help?", s: [["Manager", "Can you speak English, Artur?"], ["Artur", "Yes, I can, a little."], ["Manager", "Can you drive?"], ["Artur", "Yes, I can. I've got a car."], ["Manager", "Can you use Excel?"], ["Artur", "Yes, I can, very well. But I can't speak German."], ["Manager", "That's OK. You can start on Monday!"]],
+    mc: [["What can't Artur do?", "speak German", "drive", "use Excel"], ["How well can Artur speak English?", "a little", "very well", "not at all"], ["When can Artur start?", "on Monday", "on Friday", "today"]], c: [["Artur has got a ___.", "car"], ["Artur can use ___ very well.", "Excel"]] },
+  6: { t: "Meet my friend", s: [["Artur", "Lena, this is my friend Kamol."], ["Lena", "Hi, Kamol! Where are you from?"], ["Kamol", "I'm from Bukhara. I'm a photographer."], ["Lena", "Have you got a family?"], ["Kamol", "Yes, I've got a wife and two daughters."], ["Lena", "Can you take a photo of us?"], ["Kamol", "Of course I can!"]],
+    mc: [["Where is Kamol from?", "Bukhara", "Tashkent", "Samarkand"], ["What is Kamol's job?", "a photographer", "a teacher", "a driver"], ["How many daughters has Kamol got?", "two", "one", "three"]], c: [["Kamol has got a ___ and two daughters.", "wife"], ["Lena asks Kamol to take a ___.", "photo|picture"]] },
+  7: { t: "A flat for rent", s: [["Artur", "Hello, I'm calling about the flat. How many rooms are there?"], ["Woman", "There are three rooms and a kitchen."], ["Artur", "Is there a balcony?"], ["Woman", "Yes, there is. There's a big balcony."], ["Artur", "Are there any shops near the flat?"], ["Woman", "Yes, there are two supermarkets and a school."], ["Artur", "Great. Can I see it on Saturday?"]],
+    mc: [["How many rooms are there?", "three", "two", "four"], ["What is near the flat?", "two supermarkets and a school", "a park", "a hospital"], ["When does Artur want to see the flat?", "on Saturday", "on Sunday", "today"]], c: [["There is a big ___.", "balcony"], ["Artur is calling about the ___.", "flat|apartment"]] },
+  8: { t: "Where's my phone?", s: [["Artur", "Dilnoza, where's my phone?"], ["Dilnoza", "Is it on the table?"], ["Artur", "No, it isn't."], ["Dilnoza", "Look under the sofa."], ["Artur", "No... Oh, here it is! It's in my bag."], ["Dilnoza", "And where are my glasses?"], ["Artur", "They're on your head!"]],
+    mc: [["Where is the phone?", "in Artur's bag", "on the table", "under the sofa"], ["What is Dilnoza looking for?", "her glasses", "her phone", "her keys"], ["Where are the glasses?", "on her head", "in the bag", "on the table"]], c: [["Dilnoza says: Look under the ___.", "sofa"], ["Artur's wife is ___.", "Dilnoza"]] },
+  9: { t: "Family photos", s: [["Kamol", "Is this your family, Artur?"], ["Artur", "Yes. This is my father and this is my mother."], ["Kamol", "Who is this girl?"], ["Artur", "That's my niece, Masha. She's my sister's daughter."], ["Kamol", "And whose dog is that?"], ["Artur", "It's my parents' dog. His name is Bob."]],
+    mc: [["Who is Masha?", "Artur's niece", "Artur's daughter", "Artur's sister"], ["Whose dog is it?", "Artur's parents'", "Artur's", "Masha's"], ["What is the dog's name?", "Bob", "Max", "Rex"]], c: [["Masha is his sister's ___.", "daughter"], ["The first people in the photo are his father and ___.", "mother"]] },
+  10: { t: "Weekend plans", s: [["Kamol", "What do you do at the weekend, Artur?"], ["Artur", "I play football on Saturdays. Do you play football?"], ["Kamol", "No, I don't. I go to the gym."], ["Artur", "Do you like films?"], ["Kamol", "Yes, I do. I watch films on Sunday evenings."], ["Artur", "Me too! Let's go to the cinema on Sunday."]],
+    mc: [["When does Artur play football?", "on Saturdays", "on Sundays", "every day"], ["What does Kamol do?", "goes to the gym", "plays football", "swims"], ["Where do they want to go on Sunday?", "to the cinema", "to the gym", "to the park"]], c: [["Kamol watches films on Sunday ___.", "evenings|evening"], ["Kamol doesn't play ___.", "football"]] },
+  11: { t: "A typical day", s: [["Interviewer", "What time does your day start, Artur?"], ["Artur", "I usually get up at half past six."], ["Interviewer", "Does your wife get up early too?"], ["Artur", "Yes, she does. She starts work at eight."], ["Interviewer", "Do you have lunch at work?"], ["Artur", "Yes, I always have lunch in a cafe near the office. I never cook in the day."]],
+    mc: [["When does Artur get up?", "at half past six", "at seven", "at eight"], ["When does his wife start work?", "at eight", "at nine", "at half past six"], ["Where does Artur have lunch?", "in a cafe near the office", "at home", "at the office"]], c: [["Artur ___ cooks in the day.", "never"], ["Artur always has lunch in a ___.", "cafe|café"]] },
+  12: { t: "On the phone", s: [["Dilnoza", "Hi, Artur. Where are you?"], ["Artur", "I'm at work. I finish at six today."], ["Dilnoza", "Does Timur have football today?"], ["Artur", "Yes, he does. He plays at five."], ["Dilnoza", "OK. I buy the bread, and you cook dinner."], ["Artur", "No problem. I make plov on Fridays!"]],
+    mc: [["When does Artur finish work?", "at six", "at five", "at seven"], ["When does Timur play football?", "at five", "at six", "at four"], ["Who buys the bread?", "Dilnoza", "Artur", "Timur"]], c: [["Artur makes plov on ___.", "Fridays|Friday"], ["Artur is at ___ now.", "work"]] },
+  13: { t: "Making an appointment", s: [["Receptionist", "Good morning. City Clinic."], ["Artur", "Hello. Can I see the doctor on Monday?"], ["Receptionist", "Sorry, the doctor isn't here on Monday. What about Tuesday at ten?"], ["Artur", "I work in the morning. Is half past four OK?"], ["Receptionist", "Yes. Tuesday at half past four."], ["Artur", "Great, thank you."]],
+    mc: [["Where does Artur call?", "a clinic", "a school", "a hotel"], ["When is the appointment?", "Tuesday at half past four", "Monday at ten", "Tuesday at ten"], ["Why can't Artur come at ten?", "He works in the morning.", "He is ill.", "He is on holiday."]], c: [["The doctor isn't there on ___.", "Monday"], ["The clinic is called City ___.", "Clinic"]] },
+  14: { t: "A quiz about animals", s: [["Teacher", "OK, Timur. Which animal is very big and grey?"], ["Timur", "An elephant!"], ["Teacher", "Right. Where do penguins live?"], ["Timur", "They live in cold places, like Antarctica."], ["Teacher", "Good. What do monkeys eat?"], ["Timur", "Bananas and fruit."], ["Teacher", "Excellent! Why do cats sleep a lot?"], ["Timur", "Because they're lazy!"]],
+    mc: [["Which animal is big and grey?", "an elephant", "a penguin", "a monkey"], ["What do monkeys eat?", "bananas and fruit", "fish", "meat"], ["Why does Timur think cats sleep a lot?", "They're lazy.", "They're old.", "They're tired."]], c: [["Penguins live in cold places, like ___.", "Antarctica"], ["The boy's name is ___.", "Timur"]] },
+  15: { t: "What's the weather like?", s: [["Dilnoza", "Hi, Artur! What's the weather like in Moscow?"], ["Artur", "It's very cold. It's snowing now."], ["Dilnoza", "What are you wearing?"], ["Artur", "I'm wearing a big coat, a hat and gloves. What are you doing?"], ["Dilnoza", "I'm sitting in the garden. It's sunny and warm in Tashkent!"]],
+    mc: [["Where is Artur?", "in Moscow", "in Tashkent", "in London"], ["What is the weather like in Moscow?", "cold and snowing", "sunny and warm", "rainy"], ["What is Dilnoza doing?", "sitting in the garden", "cooking", "sleeping"]], c: [["Artur is wearing a hat and ___.", "gloves|a coat|coat"], ["It's sunny and warm in ___.", "Tashkent"]] },
+  17: { t: "At the cafe", s: [["Waiter", "Good afternoon. What would you like?"], ["Artur", "Can I have some soup, please?"], ["Waiter", "Sorry, we haven't got any soup today. We've got salad and chicken."], ["Artur", "OK, chicken and some bread, please."], ["Waiter", "Anything to drink?"], ["Artur", "A cup of green tea, please. How much is it?"], ["Waiter", "That's eighty thousand sum."]],
+    mc: [["What hasn't the cafe got today?", "soup", "chicken", "bread"], ["What does Artur order?", "chicken and some bread", "salad", "soup"], ["What does he drink?", "green tea", "coffee", "juice"]], c: [["It costs eighty ___ sum.", "thousand"], ["The cafe has got salad and ___.", "chicken"]] },
+  18: { t: "Back from holiday", s: [["Kamol", "Hi, Artur! Where are you now?"], ["Artur", "I'm in Samarkand with my family. We come here every spring."], ["Kamol", "What's the weather like?"], ["Artur", "It's sunny and warm."], ["Kamol", "What are you doing right now?"], ["Artur", "I'm taking photos. Timur is playing with his cousins."], ["Kamol", "Have a great time!"]],
+    mc: [["Where is Artur?", "in Samarkand", "in Tashkent", "in Bukhara"], ["When do they come there?", "every spring", "every summer", "every winter"], ["What is Timur doing?", "playing with his cousins", "taking photos", "sleeping"]], c: [["The weather is sunny and ___.", "warm"], ["Artur is taking ___.", "photos|pictures"]] },
 };
 
 </script>
@@ -1817,6 +1857,26 @@ const PLAN_V = [
   { n: 2, en: "My family", ru: "have got / has got: семья и внешность", uz: "have got", unit: "Unit 2" },
   { n: 3, en: "My home", ru: "there is / there are, комнаты и мебель", uz: "there is / are", unit: "Unit 3" },
 ];
+// номера уроков Артура для уроков Валентины 4–24 (без его 1, 4, 7 — их темы у неё в уроках 1–3)
+const V_FROM_A = [2, 3, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24];
+V_FROM_A.forEach((a, i) => PLAN_V.push(Object.assign({}, PLAN_A[a - 1], { n: i + 4 })));
+const V_RL = {
+  1: { R: { t: "Valentina's class", x: ["Hello! I'm Valentina Petrova. I'm from Russia. I'm a manager. I'm not a student, but I'm in an English class now.", "My teacher is from Uzbekistan. He is very nice. The students are not young, they are adults. Are we good students? Yes, we are!"],
+      tf: [["Valentina is from Russia.", "True"], ["Valentina is a student.", "False"], ["The teacher is from Uzbekistan.", "True"], ["The students are young.", "False"]],
+      mc: [["What is Valentina's job?", "a manager", "a teacher", "a doctor"], ["What is the teacher like?", "very nice", "young", "angry"], ["Who are the students?", "adults", "children", "teachers"]] },
+    L: { t: "First lesson", s: [["Teacher", "Hello! Are you Valentina?"], ["Valentina", "Yes, I am. Nice to meet you."], ["Teacher", "Nice to meet you too. Are you from Moscow?"], ["Valentina", "No, I'm not. I'm from Samara."], ["Teacher", "Is your English good?"], ["Valentina", "No, it isn't! I'm a beginner."], ["Teacher", "That's OK. We are here to learn!"]],
+      mc: [["Where is Valentina from?", "Samara", "Moscow", "Kazan"], ["Is her English good?", "No, it isn't.", "Yes, it is.", "We don't know."], ["What is Valentina?", "a beginner", "a teacher", "a student from Moscow"]], c: [["Valentina says: Nice to ___ you.", "meet"], ["The teacher says: We are here to ___.", "learn"]] } },
+  2: { R: { t: "Valentina's family", x: ["Valentina has got a husband and two children. Her husband's name is Igor. He has got short black hair and brown eyes.", "Their son, Maxim, is twelve. He has got a bike and a dog. Their daughter, Olya, is seven. She has got long blond hair. She hasn't got a pet, but she wants a cat."],
+      tf: [["Valentina has got two children.", "True"], ["Igor has got blue eyes.", "False"], ["Maxim has got a dog.", "True"], ["Olya has got a cat.", "False"]],
+      mc: [["How old is Maxim?", "twelve", "seven", "ten"], ["What colour is Olya's hair?", "blond", "black", "brown"], ["What does Olya want?", "a cat", "a dog", "a bike"]] },
+    L: { t: "Have you got any brothers?", s: [["Anna", "Valentina, have you got any brothers or sisters?"], ["Valentina", "I've got one sister. Her name is Natasha."], ["Anna", "Has she got children?"], ["Valentina", "Yes, she has. She's got three sons!"], ["Anna", "Wow! Has she got a big house?"], ["Valentina", "No, she hasn't. But she's got a big car."]],
+      mc: [["How many sisters has Valentina got?", "one", "two", "three"], ["How many sons has Natasha got?", "three", "two", "one"], ["What has Natasha got?", "a big car", "a big house", "a dog"]], c: [["Valentina's sister is ___.", "Natasha"], ["Natasha hasn't got a big ___.", "house"]] } },
+  3: { R: { t: "My new flat", x: ["Valentina has got a new flat in Samara. There are three rooms: a living room, a bedroom and a kitchen. There is a big window in the living room.", "There is a sofa, a TV and two armchairs in the living room. There are a lot of plants on the balcony. There isn't a dishwasher in the kitchen, but there is a new fridge."],
+      tf: [["The flat is in Samara.", "True"], ["There are four rooms.", "False"], ["There are a lot of plants on the balcony.", "True"], ["There is a dishwasher in the kitchen.", "False"]],
+      mc: [["What is in the living room?", "a sofa, a TV and two armchairs", "a bed", "a fridge"], ["What is new in the kitchen?", "the fridge", "the cooker", "the table"], ["How many armchairs are there?", "two", "one", "three"]] },
+    L: { t: "Where is the bathroom?", s: [["Guest", "What a nice flat, Valentina! Is there a bathroom?"], ["Valentina", "Yes, there is. It's next to the bedroom."], ["Guest", "Are there any shops near here?"], ["Valentina", "Yes, there are. There's a supermarket and a bakery."], ["Guest", "Is there a park?"], ["Valentina", "No, there isn't. But there's a big river!"]],
+      mc: [["Where is the bathroom?", "next to the bedroom", "next to the kitchen", "upstairs"], ["What shops are near the flat?", "a supermarket and a bakery", "a bookshop", "no shops"], ["What is there near the flat?", "a big river", "a park", "a school"]], c: [["There isn't a ___ near the flat.", "park"], ["The guest says: What a nice ___!", "flat|apartment"]] } },
+};
 
 function buildValentinaLessons() {
   const { K, L1, L2, L3 } = buildKamilaLessons(true);
@@ -1949,7 +2009,13 @@ function buildValentinaLessons() {
   };
 
   const rename = o => JSON.parse(JSON.stringify(o).replace(/Kamila/g, "Valentina").replace(/Камил/g, "Валентин").replace(/Karimova/g, "Petrova"));
-  return { 1: expandLesson(K(rename(ToBe))), 2: expandLesson(K(HaveGot)), 3: expandLesson(K(ThereIs)) };
+  const out = { 1: expandLesson(K(rename(ToBe))), 2: expandLesson(K(HaveGot)), 3: expandLesson(K(ThereIs)) };
+  for (const n of [1, 2, 3]) { out[n].reading = Object.assign({ kr: true }, V_RL[n].R); out[n].listening = Object.assign({ kr: true }, V_RL[n].L); }
+  // уроки 4–24 — уроки Артура (та же книга) с именем Валентины; тексты Reading/Listening про Артура и его семью остаются
+  const forV = obj => JSON.parse(JSON.stringify(obj).replace(/N-I-L-U-F-A-R/g, "V-A-L-E-N-T-I-N-A").replace(/NILUFAR/g, "VALENTINA").replace(/Nilufar/g, "Valentina").replace(/Нилюфар/g, "Валентина"));
+  const A = buildArturLessons(forV);
+  V_FROM_A.forEach((a, i) => { out[i + 4] = A[a]; });
+  return out;
 }
 
 </script>
@@ -3231,7 +3297,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Одинаковый порядок на всех устройствах: случайность зависит от ученика, урока и шага
-const APP_VER = "v24";
+const APP_VER = "v25";
 let _seed = 1;
 const seedFrom = str => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); _seed = (h >>> 0) || 1; };
 const rnd = () => { _seed = (_seed + 0x6D2B79F5) | 0; let t = _seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -3408,7 +3474,7 @@ function stepList(n) {
   const l = LS()[n]; const s = [];
   if (n > 1 && l.words && reviewPool(n).length >= 4) s.push("review");
   if (l.words) s.push("words"); if (l.alphabet) s.push("alphabet"); if (l.grammar) s.push("grammar");
-  if (l.words && (l.dialogs || STU().ielts)) s.push("practice");
+  if (l.words && (l.dialogs || STU().ielts) && !STU().rl) s.push("practice"); // rl: вместо практики — Reading и Listening
   if (l.reading) s.push("reading"); if (l.listening) s.push("listening"); if (l.writing) s.push("writing"); if (l.ispeak) s.push("ispeak");
   if (l.dialogs) s.push("dialog"); if (l.speak) s.push("speak"); if (l.homework) s.push("homework");
   return s;
@@ -3960,10 +4026,10 @@ if (typeof LESSONS_C !== "undefined") for (const k in LESSONS_C) LESSONS[k] = ex
 // ---------------------------------------------------------------- ученики (вкладки)
 const STUDENTS = {
   nilufar: { name: "Nilufar", plan: PLAN, lessons: LESSONS, perWeek: 5, label: { uz: "20 ta dars — 1 oy", ru: "20 уроков — 1 месяц" }, progressKey: "es_progress" },
-  artur: { name: "Artur", extras: true, ruOnly: true, plan: PLAN_A, lessons: buildArturLessons(), perWeek: 3, label: { uz: "24 ta dars — butun Beginner (oyiga 12 ta)", ru: "24 урока — весь Beginner (12 в месяц)" }, progressKey: "es_progress_artur" },
+  artur: { name: "Artur", rl: true, extras: true, ruOnly: true, plan: PLAN_A, lessons: buildArturLessons(), perWeek: 3, label: { uz: "24 ta dars — butun Beginner (oyiga 12 ta)", ru: "24 урока — весь Beginner (12 в месяц)" }, progressKey: "es_progress_artur" },
   diyora: { name: "Diyora", extras: true, ruOnly: true, ielts: true, plan: PLAN_I, lessons: LESSONS_I, perWeek: 3, label: { uz: "IELTS Academic — 12 dars", ru: "IELTS Academic — 12 уроков, цель 6.5–7.0" }, progressKey: "es_progress_diyora" },
-  kamila: { name: "Kamila", ruOnly: true, noDict: true, doneUpTo: 4, testFrom: 4, extras: true, lessonGrammar: true, plan: PLAN_KF, lessons: buildKamilaFull(), perWeek: 3, label: { uz: "A2 — 27 dars", ru: "A2 · 27 уроков (2 месяца)" }, progressKey: "es_progress_kamila" },
-  valentina: { name: "Valentina", extras: true, ruOnly: true, plan: PLAN_V, lessons: buildValentinaLessons(), perWeek: 3, label: { uz: "3 dars", ru: "3 урока: to be, have got, there is / are" }, progressKey: "es_progress_valentina" },
+  kamila: { name: "Kamila", rl: true, ruOnly: true, noDict: true, doneUpTo: 4, testFrom: 4, extras: true, lessonGrammar: true, plan: PLAN_KF, lessons: buildKamilaFull(), perWeek: 3, label: { uz: "A2 — 27 dars", ru: "A2 · 27 уроков (2 месяца)" }, progressKey: "es_progress_kamila" },
+  valentina: { name: "Valentina", rl: true, extras: true, ruOnly: true, plan: PLAN_V, lessons: buildValentinaLessons(), perWeek: 3, label: { uz: "24 dars", ru: "24 урока — весь Beginner" }, progressKey: "es_progress_valentina" },
 };
 let studentId = STUDENTS[store.get("es_student", "nilufar")] ? store.get("es_student", "nilufar") : "nilufar";
 if (STUDENTS[locked()]) studentId = locked();
