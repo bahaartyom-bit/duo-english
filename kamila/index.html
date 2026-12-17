@@ -3825,7 +3825,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Одинаковый порядок на всех устройствах: случайность зависит от ученика, урока и шага
-const APP_VER = "v27";
+const APP_VER = "v28";
 // GitHub Pages: браузер держит страницу до 10 мин — сверяем версию с сервером и при новой перезагружаем в обход кэша
 if (/github\.io$/.test(location.hostname)) fetch(location.pathname, { cache: "no-store" }).then(r => r.text()).then(t => { const m = t.match(/APP_VER = "(v\d+)"/); if (m && m[1] !== APP_VER) location.replace(location.pathname + "?v=" + m[1]); }).catch(() => {});
 let _seed = 1;
@@ -3888,7 +3888,10 @@ function speak(text, kind = "female", rate = 0.9) {
       const clean = String(text).replace(/\s*[—–]\s*/g, ", ").replace(/…/g, "...").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[^\x00-\x7F]/g, " ");
       const u = new SpeechSynthesisUtterance(clean), { v, pitch } = voiceFor(kind);
       if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
-      u.rate = rate; u.pitch = pitch; u.onend = res; u.onerror = res; lastU = u;
+      // некоторые встроенные браузеры (Telegram, Instagram, окно Claude) «проговаривают» мгновенно и без звука — подсказываем открыть в обычном браузере
+      const t0 = Date.now(); let started = false; u.onstart = () => { started = true; };
+      const fail = () => { if (!started && Date.now() - t0 < 300 && !speak.warned) { speak.warned = true; toast(RU("Голос не работает в этом браузере. Откройте ссылку в Chrome, Safari или Edge.", "Bu brauzerda ovoz ishlamaydi. Havolani Chrome, Safari yoki Edge'da oching.")); } };
+      u.rate = rate; u.pitch = pitch; u.onend = () => { fail(); res(); }; u.onerror = () => { fail(); res(); }; lastU = u;
       speechSynthesis.resume(); speechSynthesis.speak(u);
     }, busy ? 150 : 0);
     setTimeout(res, Math.max(9000, String(text).length * 110 / rate));
