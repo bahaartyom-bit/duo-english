@@ -2011,12 +2011,79 @@ function buildValentinaLessons() {
   const rename = o => JSON.parse(JSON.stringify(o).replace(/Kamila/g, "Valentina").replace(/Камил/g, "Валентин").replace(/Karimova/g, "Petrova"));
   const out = { 1: expandLesson(K(rename(ToBe))), 2: expandLesson(K(HaveGot)), 3: expandLesson(K(ThereIs)) };
   for (const n of [1, 2, 3]) { out[n].reading = Object.assign({ kr: true }, V_RL[n].R); out[n].listening = Object.assign({ kr: true }, V_RL[n].L); }
-  // уроки 4–24 — уроки Артура (та же книга) с именем Валентины; тексты Reading/Listening про Артура и его семью остаются
+  // уроки 4–24 — уроки Артура (та же книга) с именем Валентины; Reading — свои, про Валентину (V_READ); Listening остаётся про Артура
   const forV = obj => JSON.parse(JSON.stringify(obj).replace(/N-I-L-U-F-A-R/g, "V-A-L-E-N-T-I-N-A").replace(/NILUFAR/g, "VALENTINA").replace(/Nilufar/g, "Valentina").replace(/Нилюфар/g, "Валентина"));
   const A = buildArturLessons(forV);
-  V_FROM_A.forEach((a, i) => { out[i + 4] = A[a]; });
+  V_FROM_A.forEach((a, i) => { out[i + 4] = A[a]; if (V_READ[i + 4]) out[i + 4].reading = Object.assign({ kr: true }, V_READ[i + 4]); });
   return out;
 }
+
+// Reading про Валентину для уроков 4–24 (вместо текстов про Артура). Семья: муж Игорь, сын Максим (12), дочь Оля (7), сестра Наташа; город Самара.
+const V_READ = {
+  4: { t: "Valentina's English class", x: ["There are six students in Valentina's English class. Valentina is from Russia. She is forty. Paolo is from Italy. He is thirty-three.", "Mei is from China. She is twenty-eight. Her phone number is 8-9-2-7, 4-1-5. Paolo and Mei are friends. Are they nice? Yes, they are!"],
+    tf: [["There are six students in the class.", "True"], ["Valentina is thirty.", "False"], ["Paolo is from Italy.", "True"], ["Mei is from Japan.", "False"]],
+    mc: [["How old is Paolo?", "thirty-three", "forty", "twenty-eight"], ["Where is Mei from?", "China", "Italy", "Russia"], ["Who are friends?", "Paolo and Mei", "Valentina and Mei", "Valentina and Paolo"]] },
+  5: { t: "Jobs in Valentina's family", x: ["Valentina is a manager in a bank. Her husband, Igor, is an engineer. He works in a big factory.", "Valentina's sister, Natasha, is a doctor. Her husband is an architect. Valentina's mother isn't at work. She is a pensioner now."],
+    tf: [["Valentina is a manager.", "True"], ["Igor is a doctor.", "False"], ["Natasha is a doctor.", "True"], ["Valentina's mother is a teacher now.", "False"]],
+    mc: [["Where does Igor work?", "in a big factory", "in a bank", "in a hospital"], ["What is Natasha's husband?", "an architect", "an engineer", "a doctor"], ["What is Valentina's mother now?", "a pensioner", "a manager", "a nurse"]] },
+  6: { t: "What can they do?", x: ["Valentina can cook very well and she can ski. She can't swim, but she wants to learn. Igor can drive and he can fix cars.", "Their son, Maxim, can play the guitar. Their daughter, Olya, can't read yet, but she can draw beautiful pictures and she can sing."],
+    tf: [["Valentina can ski.", "True"], ["Valentina can swim.", "False"], ["Maxim can play the guitar.", "True"], ["Olya can read.", "False"]],
+    mc: [["What can Igor fix?", "cars", "computers", "bikes"], ["What does Valentina want to learn?", "to swim", "to drive", "to ski"], ["What can Olya do?", "draw and sing", "read", "play the guitar"]] },
+  7: { t: "About me", x: ["Hello! My name is Valentina. I'm forty and I'm from Samara, in Russia. I'm a manager in a bank. I've got short brown hair and green eyes.", "I've got a husband and two children, a son and a daughter. I can cook and ski, but I can't swim. My English is not very good, but I'm a good student!"],
+    tf: [["Valentina is from Samara.", "True"], ["She has got blue eyes.", "False"], ["She has got two children.", "True"], ["She can swim.", "False"]],
+    mc: [["What is Valentina's job?", "a manager in a bank", "a teacher", "a doctor"], ["What colour is her hair?", "brown", "blond", "black"], ["What can she do?", "cook and ski", "swim", "play the guitar"]] },
+  8: { t: "A busy morning", x: ["It's eight o'clock and Valentina is late for work. Where are her keys? They aren't on the table. They aren't in her bag.", "Olya's school bag is under the bed and Maxim's phone is behind the sofa. And Valentina's keys? They are in the fridge, next to the milk! Igor is laughing."],
+    tf: [["Valentina is late for work.", "True"], ["The keys are in her bag.", "False"], ["Olya's school bag is under the bed.", "True"], ["Maxim's phone is on the table.", "False"]],
+    mc: [["Where are the keys?", "in the fridge", "on the table", "under the bed"], ["Where is Maxim's phone?", "behind the sofa", "in the fridge", "in his bag"], ["What is next to the keys?", "the milk", "the bread", "the phone"]] },
+  9: { t: "Whose is it?", x: ["Valentina's family is at her parents' house. Her mother's name is Galina and her father's name is Pavel. Their house is old but very nice.", "Whose cat is that? It's Galina's cat, Murka. Whose bike is in the garden? It's Maxim's bike. Olya is playing with her cousin, Natasha's daughter Katya."],
+    tf: [["Valentina's mother is Galina.", "True"], ["Her parents' house is new.", "False"], ["The cat is Galina's.", "True"], ["The bike in the garden is Igor's.", "False"]],
+    mc: [["What is the cat's name?", "Murka", "Katya", "Galina"], ["Who is Katya?", "Natasha's daughter", "Valentina's daughter", "Valentina's sister"], ["What is Valentina's father's name?", "Pavel", "Igor", "Maxim"]] },
+  10: { t: "Free time", x: ["Valentina works from Monday to Friday. In her free time she likes cooking and reading books. She doesn't like watching football.", "On Saturdays she goes to the swimming pool with Olya. On Sundays the family visits Valentina's parents. They don't go to the cinema very often."],
+    tf: [["Valentina works from Monday to Friday.", "True"], ["She likes watching football.", "False"], ["She goes to the swimming pool on Saturdays.", "True"], ["They often go to the cinema.", "False"]],
+    mc: [["What does Valentina like?", "cooking and reading", "football", "the cinema"], ["Who goes to the pool with her?", "Olya", "Maxim", "Igor"], ["What do they do on Sundays?", "visit her parents", "go to the cinema", "work"]] },
+  11: { t: "Valentina's day", x: ["Valentina gets up at half past six. She makes breakfast and takes Olya to school. She always drinks green tea in the morning.", "She starts work at nine and finishes at six. In the evening she cooks dinner and helps Olya with her homework. She never goes to bed before eleven."],
+    tf: [["Valentina gets up at half past six.", "True"], ["She drinks coffee in the morning.", "False"], ["She takes Olya to school.", "True"], ["She goes to bed at ten.", "False"]],
+    mc: [["When does she start work?", "at nine", "at six", "at eight"], ["What does she do in the evening?", "cooks dinner and helps Olya", "goes to the gym", "watches TV"], ["When does she go to bed?", "not before eleven", "at ten", "at nine"]] },
+  12: { t: "Igor's week", x: ["Valentina's husband, Igor, works at a factory. He starts work at seven and finishes at four. He usually drives to work.", "Igor picks up Olya from school because Valentina finishes late. On Fridays he cooks pelmeni for the family. He never works at the weekend."],
+    tf: [["Igor starts work at seven.", "True"], ["He goes to work by bus.", "False"], ["Igor picks up Olya from school.", "True"], ["He often works at the weekend.", "False"]],
+    mc: [["When does Igor finish work?", "at four", "at seven", "at six"], ["What does he cook on Fridays?", "pelmeni", "plov", "soup"], ["Why does Igor pick up Olya?", "Valentina finishes late.", "Valentina is ill.", "Olya likes his car."]] },
+  13: { t: "Valentina's diary", x: ["Valentina has got a busy week. On Monday at ten she has a meeting. On Wednesday at half past five Olya has a dance lesson.", "Maxim's birthday is on the 12th of March. In summer the family goes to the Black Sea. Their holiday is in July, for two weeks."],
+    tf: [["The meeting is on Monday.", "True"], ["Olya's dance lesson is on Friday.", "False"], ["Maxim's birthday is in March.", "True"], ["Their holiday is in August.", "False"]],
+    mc: [["When is the meeting?", "at ten on Monday", "at half past five", "on Wednesday"], ["Where does the family go in summer?", "to the Black Sea", "to Moscow", "to Samara"], ["How long is their holiday?", "two weeks", "one week", "a month"]] },
+  14: { t: "A trip to the zoo", x: ["On Sunday Valentina and Olya go to the zoo. What animals do they see? They see bears, monkeys, a tiger and two giraffes.", "Which animal is Olya's favourite? The giraffe! Why? Because it is very tall. What does the bear eat? Fish and honey. Where does the tiger sleep? Behind a big rock."],
+    tf: [["They go to the zoo on Sunday.", "True"], ["They see three giraffes.", "False"], ["Olya's favourite animal is the giraffe.", "True"], ["The bear eats bananas.", "False"]],
+    mc: [["Why does Olya like the giraffe?", "It is very tall.", "It is funny.", "It is small."], ["Where does the tiger sleep?", "behind a big rock", "in the water", "under a tree"], ["What does the bear eat?", "fish and honey", "meat and bread", "fruit"]] },
+  15: { t: "Winter in Samara", x: ["It's January in Samara. It's very cold and it's snowing. Valentina is wearing a warm coat, a scarf and boots.", "Maxim and his friends are playing hockey outside. Olya is making a snowman with her father. Valentina is taking photos of them."],
+    tf: [["It's snowing in Samara.", "True"], ["Valentina is wearing a T-shirt.", "False"], ["Maxim is playing hockey.", "True"], ["Olya is making a snowman with her mother.", "False"]],
+    mc: [["What month is it?", "January", "July", "March"], ["What is Valentina doing?", "taking photos", "playing hockey", "making a snowman"], ["Who is making a snowman with Olya?", "her father", "Maxim", "her friends"]] },
+  16: { t: "Every day and today", x: ["Valentina usually works in the bank from nine to six. She usually has lunch in the office. But today is different: she is on holiday!", "Right now she is sitting in a cafe with her sister Natasha. They are drinking coffee and talking. Igor usually picks up Olya, but today Valentina is doing it."],
+    tf: [["Valentina usually works from nine to six.", "True"], ["Today she is at work.", "False"], ["She is sitting in a cafe now.", "True"], ["Igor is picking up Olya today.", "False"]],
+    mc: [["Who is Valentina with now?", "her sister Natasha", "Igor", "her mother"], ["Where does she usually have lunch?", "in the office", "in a cafe", "at home"], ["What are they drinking?", "coffee", "tea", "juice"]] },
+  17: { t: "Making pelmeni", x: ["On Saturday Valentina is making pelmeni. She needs some flour, some eggs and some meat. She doesn't need any onions, because there are a lot at home.", "How much meat does she need? About one kilo. How many eggs? Two. There isn't any flour at home, so Maxim goes to the shop. Olya helps her mother in the kitchen."],
+    tf: [["Valentina is making pelmeni.", "True"], ["She needs some onions.", "False"], ["She needs two eggs.", "True"], ["There is a lot of flour at home.", "False"]],
+    mc: [["How much meat does she need?", "about one kilo", "two kilos", "half a kilo"], ["Who goes to the shop?", "Maxim", "Olya", "Igor"], ["Who helps in the kitchen?", "Olya", "Maxim", "Natasha"]] },
+  18: { t: "A weekend at the dacha", x: ["It's Saturday. Valentina's family is at their dacha near the Volga. Every summer they come here at the weekend. Today the weather is sunny and hot.", "Right now Igor is working in the garden, Maxim is swimming in the river and Olya is playing with the dog. Valentina is cooking soup. She can cook very well!"],
+    tf: [["The dacha is near the Volga.", "True"], ["The weather is cold today.", "False"], ["Maxim is swimming in the river.", "True"], ["Valentina is working in the garden.", "False"]],
+    mc: [["When do they come to the dacha?", "every summer at the weekend", "every winter", "every day"], ["What is Olya doing?", "playing with the dog", "swimming", "cooking"], ["What is Valentina cooking?", "soup", "pelmeni", "a cake"]] },
+  19: { t: "Samara in the past", x: ["Valentina was born in Samara forty years ago. The city was very different then. There weren't many cars and there were no shopping centres.", "Her school was near the river. Valentina was a good student, but she couldn't speak English. Her favourite teacher was Maria Ivanovna. 'She was strict, but very kind,' says Valentina."],
+    tf: [["Valentina was born in Samara.", "True"], ["There were a lot of cars then.", "False"], ["Her school was near the river.", "True"], ["She could speak English at school.", "False"]],
+    mc: [["What was Valentina like at school?", "a good student", "a bad student", "a teacher"], ["Who was her favourite teacher?", "Maria Ivanovna", "Galina", "Natasha"], ["What were there no of?", "shopping centres", "schools", "rivers"]] },
+  20: { t: "Last weekend", x: ["Last Saturday Valentina visited her parents. She cooked dinner with her mother and they talked a lot. In the evening Igor watched a football match with Valentina's father.", "On Sunday the family walked in the park. Olya played with other children and Maxim listened to music. They arrived home at six and everybody was tired but happy."],
+    tf: [["Valentina visited her parents on Saturday.", "True"], ["Igor cooked dinner.", "False"], ["They walked in the park on Sunday.", "True"], ["They arrived home at nine.", "False"]],
+    mc: [["Who watched football?", "Igor and Valentina's father", "Valentina", "Maxim"], ["What did Maxim do in the park?", "listened to music", "played football", "slept"], ["How did they feel in the evening?", "tired but happy", "angry", "bored"]] },
+  21: { t: "A trip to Kazan", x: ["Last month Valentina went to Kazan for work. She took the train and the trip took five hours. She met her colleagues and they had a long meeting.", "In the evening she saw the Kremlin and ate local food. She bought a present for Olya, a small toy cat. She didn't sleep much, but she had a great time."],
+    tf: [["Valentina went to Kazan for work.", "True"], ["She went by plane.", "False"], ["She saw the Kremlin.", "True"], ["She bought a present for Maxim.", "False"]],
+    mc: [["How long did the trip take?", "five hours", "two hours", "one day"], ["What did she buy for Olya?", "a small toy cat", "a book", "a dress"], ["What did she do in the evening?", "saw the Kremlin and ate local food", "had a meeting", "slept"]] },
+  22: { t: "Samara or Moscow?", x: ["Valentina's sister Natasha lives in Moscow. Moscow is bigger and busier than Samara. The shops are more expensive and the metro is faster than the buses.", "But Valentina thinks Samara is better. It is quieter and greener, and the Volga is more beautiful than any river in Moscow. 'Life is slower here, but it's happier,' she says."],
+    tf: [["Moscow is bigger than Samara.", "True"], ["The shops in Moscow are cheaper.", "False"], ["Valentina thinks Samara is better.", "True"], ["Valentina says life in Samara is faster.", "False"]],
+    mc: [["Where does Natasha live?", "in Moscow", "in Samara", "in Kazan"], ["What is greener?", "Samara", "Moscow", "both"], ["What is more beautiful, says Valentina?", "the Volga", "the metro", "the shops"]] },
+  23: { t: "Plans for the summer", x: ["This summer Valentina's family is going to travel to the Black Sea. They are going to stay in a small hotel near the beach. Igor is going to drive.", "Maxim is going to learn to surf and Olya is going to build sandcastles. Valentina isn't going to work at all. She is going to read books and swim. She is going to have swimming lessons first!"],
+    tf: [["They are going to travel to the Black Sea.", "True"], ["They are going to fly.", "False"], ["Maxim is going to learn to surf.", "True"], ["Valentina is going to work on holiday.", "False"]],
+    mc: [["Where are they going to stay?", "in a small hotel near the beach", "in a big hotel", "at a dacha"], ["What is Olya going to do?", "build sandcastles", "surf", "read books"], ["What is Valentina going to do first?", "have swimming lessons", "learn to surf", "drive"]] },
+  24: { t: "Have you ever...?", x: ["Valentina has visited many cities in Russia, but she has never been abroad. She has tried Uzbek plov and she loved it! She has never eaten sushi.", "This year she has started English lessons and she has learned a lot of new words. She has already read two short books in English. 'I have never felt so proud,' she says."],
+    tf: [["Valentina has visited many cities in Russia.", "True"], ["She has been abroad many times.", "False"], ["She has tried Uzbek plov.", "True"], ["She has eaten sushi.", "False"]],
+    mc: [["What has she started this year?", "English lessons", "a new job", "swimming lessons"], ["How many English books has she read?", "two", "five", "none"], ["How does she feel?", "proud", "tired", "bored"]] },
+};
 
 </script>
 <script>
@@ -3297,7 +3364,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Одинаковый порядок на всех устройствах: случайность зависит от ученика, урока и шага
-const APP_VER = "v25";
+const APP_VER = "v26";
 // GitHub Pages: браузер держит страницу до 10 мин — сверяем версию с сервером и при новой перезагружаем в обход кэша
 if (/github\.io$/.test(location.hostname)) fetch(location.pathname, { cache: "no-store" }).then(r => r.text()).then(t => { const m = t.match(/APP_VER = "(v\d+)"/); if (m && m[1] !== APP_VER) location.replace(location.pathname + "?v=" + m[1]); }).catch(() => {});
 let _seed = 1;
