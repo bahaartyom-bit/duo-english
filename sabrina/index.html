@@ -3825,7 +3825,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Одинаковый порядок на всех устройствах: случайность зависит от ученика, урока и шага
-const APP_VER = "v29";
+const APP_VER = "v30";
 // GitHub Pages: браузер держит страницу до 10 мин — сверяем версию с сервером и при новой перезагружаем в обход кэша
 if (/github\.io$/.test(location.hostname)) fetch(location.pathname, { cache: "no-store" }).then(r => r.text()).then(t => { const m = t.match(/APP_VER = "(v\d+)"/); if (m && m[1] !== APP_VER) location.replace(location.pathname + "?v=" + m[1]); }).catch(() => {});
 let _seed = 1;
@@ -5264,6 +5264,45 @@ speaking: [
 const RAW_BAND = { listening: [[39, 9], [37, 8.5], [35, 8], [32, 7.5], [30, 7], [26, 6.5], [23, 6], [18, 5.5], [16, 5], [13, 4.5], [10, 4], [0, 3.5]],
   reading: [[39, 9], [37, 8.5], [35, 8], [33, 7.5], [30, 7], [27, 6.5], [23, 6], [19, 5.5], [15, 5], [13, 4.5], [10, 4], [0, 3.5]] };
 const toBand = (sec, raw) => RAW_BAND[sec].find(([r]) => raw >= r)[1];
+
+// Удлинение текстов Reading до объёма экзамена (700–900 слов). ins: [после какого абзаца, новый абзац]; app: {номер абзаца: добавочные предложения}.
+// В текстах с абзацами A–G новые абзацы не вставляются, чтобы не сбить задания на поиск абзаца.
+const READ_EXT = {
+  "Mock 1 · Reading Passage 1: The return of the night train": {
+    ins: [[0, "The decline was not only a matter of price. Many of the old sleeper carriages had been built in the 1970s and were becoming uncomfortable and unreliable. Railway companies, which were under pressure to reduce costs, saw little reason to replace them, since night services required extra staff, special cleaning and long periods during which expensive carriages stood unused in the daytime. For accountants, the night train looked like an outdated luxury."],
+          [2, "Public opinion has played a part as well. In Sweden, a movement known as flygskam, or 'flight shame', encouraged people to feel uncomfortable about flying when other options existed, and the number of domestic air passengers fell noticeably for several years. Railway operators were quick to respond, advertising night trains not simply as transport but as a calmer and more responsible way to travel."],
+          [4, "Timetabling presents another difficulty. A night train needs to leave at a convenient hour in the evening and arrive at a sensible time in the morning, which means that journeys of around ten to fourteen hours work best. Routes that are too short do not allow passengers a full night's sleep, while routes that are too long may require two nights on board, which few people are prepared to accept."]] },
+  "Mock 1 · Reading Passage 2: How memory works": {
+    app: { 0: " Rather than a filing cabinet, a better comparison might be a team of storytellers who must recreate an event each time they are asked about it, using a few remembered fragments and filling the gaps with what seems most likely.",
+           1: " Between these two systems lies a further distinction. Some long-term memories are explicit, such as facts and personal experiences that we can consciously describe, while others are implicit, such as the ability to ride a bicycle or type without looking at the keyboard. Patients with certain kinds of brain damage may lose one type of memory while keeping the other.",
+           2: " Lack of sleep has the opposite effect. Even one night without sleep can reduce the ability to form new memories by as much as forty per cent, according to some estimates, because the brain has had no opportunity to process the previous day's information.",
+           4: " For this reason, many police forces now train officers to avoid suggesting answers during interviews, and some courts warn juries that a witness's confidence is not a reliable guide to accuracy.",
+           5: " In addition, the brain seems to be particularly good at forgetting information that it predicts will not be needed again, which may explain why we can remember a song from childhood but not where we parked the car this morning.",
+           6: " Stress, by contrast, can make remembering more difficult, which is why students sometimes find that answers they knew perfectly well disappear during an examination and return as soon as they leave the room." } },
+  "Mock 1 · Reading Passage 3: Should we bring back extinct species?": {
+    ins: [[1, "Technology has advanced rapidly in support of these goals. Scientists no longer need a perfectly preserved cell to begin; instead, they can read fragments of ancient DNA, compare them with the genomes of living relatives and edit the genes of those relatives so that they resemble the extinct animal more closely. In 2025 one company announced that it had produced mice with long, thick hair similar to that of a mammoth, which it described as an important step towards its larger aim."],
+          [3, "Animal welfare raises further concerns. The first attempts at cloning almost always involve many failures, and the bucardo experiment itself required dozens of pregnancies to produce a single short-lived kid. Elephants, which are pregnant for nearly two years, would have to act as surrogate mothers for animals that might be born with serious health problems. Some biologists argue that causing suffering to living animals in order to recreate extinct ones is difficult to justify, whatever the long-term goal."]] },
+  "Mock 2 · Reading Passage 1: The humble bicycle": {
+    ins: [[1, "Not everyone welcomed the new machines. Doctors in the nineteenth century debated whether cycling was healthy, and some warned of a condition they called 'bicycle face', supposedly caused by the effort of keeping balance. Drivers of horse-drawn carriages complained that cyclists frightened their animals, and newspapers regularly published letters calling for cycling to be restricted."],
+          [3, "Manufacturing changed too. To build bicycles cheaply, factories developed new techniques for making steel tubes, ball bearings and chains in large quantities. Several companies that began by making bicycles later used the same skills to produce motorcycles, cars and even aircraft; the Wright brothers, who made the first powered flight in 1903, ran a bicycle shop in Ohio."],
+          [5, "In many developing countries, the bicycle never lost its importance. Across Asia and Africa, millions of people rely on bicycles to travel to work, carry goods to market and take children to school, and in some rural areas a bicycle can double the distance a person is able to travel in a day. Charities have distributed bicycles to students, especially girls, who might otherwise have to walk several hours to reach the nearest secondary school."]] },
+  "Mock 2 · Reading Passage 2: The science of laughter": {
+    app: { 0: " Even in conversations that people described as funny, the remarks that produced the loudest laughter were rarely clever; what mattered was the relationship between the speakers and the mood of the moment.",
+           1: " Women, Provine noted, tended to laugh more than men in mixed conversations, while men were more often the ones who made others laugh, although these patterns varied considerably between groups and cultures.",
+           2: " Researchers have also found that young rats seek out the hand that tickles them, which suggests that the experience is pleasant rather than frightening for the animals.",
+           3: " Brain imaging has also shown that hearing laughter activates regions connected with understanding other people's thoughts and intentions, as if the listener is automatically trying to work out what the laughter means.",
+           4: " The effect is strongest between people who know each other well: friends are more likely to laugh together than strangers, even when they are watching exactly the same scene.",
+           5: " Some scientists have also suggested that a long, hearty laugh works the muscles of the stomach and chest, although the physical exercise involved is far too small to replace a walk or a visit to the gym.",
+           6: " Hospitals in several countries have introduced visits by trained clowns to children's wards, and staff report that the visits help young patients feel less anxious before treatment." } },
+  "Mock 2 · Reading Passage 3: Is homework worth it?": {
+    ins: [[1, "International comparisons complicate the picture further. Some of the countries with the highest results in international tests, such as Finland, are known for setting relatively little homework, while others with similar results set a great deal. Such comparisons suggest that the amount of homework is only one factor among many, including the quality of teaching, the length of the school day and the value that a society places on education."],
+          [4, "Technology has added a new dimension to the debate. Many schools now set homework through online platforms, which can mark exercises automatically and show teachers exactly which questions students found difficult. These systems can be useful, but they also make it easier to set large quantities of routine tasks, and they assume that every student has a reliable internet connection at home. At the same time, students can now find answers online in seconds, which raises questions about whether some homework measures anything at all."]] },
+};
+for (const it of BANK_M.reading) {
+  const e = READ_EXT[it.t]; if (!e) continue;
+  it.x = it.x.map((p, i) => p + ((e.app || {})[i] || ""));
+  (e.ins || []).slice().sort((a, b) => b[0] - a[0]).forEach(([after, p]) => it.x.splice(after + 1, 0, p));
+}
 
 </script>
 <script>
