@@ -3825,7 +3825,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Одинаковый порядок на всех устройствах: случайность зависит от ученика, урока и шага
-const APP_VER = "v32";
+const APP_VER = "v33";
 // GitHub Pages: браузер держит страницу до 10 мин — сверяем версию с сервером и при новой перезагружаем в обход кэша
 if (/github\.io$/.test(location.hostname)) fetch(location.pathname, { cache: "no-store" }).then(r => r.text()).then(t => { const m = t.match(/APP_VER = "(v\d+)"/); if (m && m[1] !== APP_VER) location.replace(location.pathname + "?v=" + m[1]); }).catch(() => {});
 let _seed = 1;
@@ -3880,7 +3880,6 @@ function voiceFor(kind) {
 }
 let speakTimer, lastU;
 // Нейронные голоса: заранее озвученные mp3 (tools/make_audio.py → audio/<ключ>.mp3). Нет файла — голос браузера.
-// Нилуфар и Диёру не трогаем (просьба учителя).
 const cleanSay = text => String(text).replace(/\s*[—–]\s*/g, ", ").replace(/…/g, "...").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[^\x00-\x7F]/g, " ");
 const sayKey = (kind, clean) => { let h = 0x811c9dc5; const s = kind + "|" + clean.replace(/\s+/g, " ").trim(); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0"); };
 const AUD = { base: /github\.io$/.test(location.hostname) ? "/duo-english/audio/" : "audio/", set: null, el: null };
@@ -3889,12 +3888,12 @@ const audKind = k => ({ male: "male", gbm: "gbm", gbf: "gbf" })[k] || "female";
 function stopSpeech() { speechSynthesis.cancel(); if (AUD.el) { AUD.el.onended = AUD.el.onerror = null; AUD.el.pause(); if (AUD.done) AUD.done(); } }
 // spelling «K-A-R-I» → «K, A, R, I»: буквы по одной, как на экзамене
 const spellOut = t => String(t).replace(/\b[A-Z](?:-[A-Z])+\b/g, m => m.split("-").join(", "));
-const audUrl = (text, kind) => { if (!AUD.set || ["nilufar", "diyora"].includes(studentId)) return null; const k = sayKey(audKind(kind), cleanSay(spellOut(text))); return AUD.set.has(k) ? AUD.base + k + ".mp3" : null; };
+const audUrl = (text, kind) => { if (!AUD.set) return null; const k = sayKey(audKind(kind), cleanSay(spellOut(text))); return AUD.set.has(k) ? AUD.base + k + ".mp3" : null; };
 AUD.blob = {};
 // заранее скачать mp3 реплик, чтобы между ними не было пауз на загрузку
 function preloadSay(text, kind) { const u = audUrl(text, kind); if (u && !AUD.blob[u]) AUD.blob[u] = fetch(u).then(r => r.blob()).then(b => { AUD.blob[u] = URL.createObjectURL(b); }).catch(() => { delete AUD.blob[u]; }); }
 function speak(text, kind = "female", rate = 0.9) {
-  if (!["nilufar", "diyora"].includes(studentId)) text = spellOut(text);
+  text = spellOut(text);
   const url = audUrl(text, kind);
   if (url) return new Promise(res => {
     clearTimeout(speakTimer); stopSpeech();
@@ -5316,6 +5315,7 @@ for (const it of BANK_M.reading) {
 // Плеер Listening с перемоткой + доказательства из текста для Reading/Listening + смешанная домашка
 // ---------------------------------------------------------------- плеер (озвучка по репликам)
 function ttsPlayer(lines, kindOf, rate, onLine) {
+  rate *= 1.15; // темп обычного разговора
   const el = document.createElement("div"); el.className = "tplayer";
   const dur = lines.map(([, t]) => Math.max(1.5, t.length / 14 / rate));
   const total = dur.reduce((a, b) => a + b, 0), startAt = i => dur.slice(0, i).reduce((a, b) => a + b, 0);
@@ -5340,7 +5340,7 @@ function ttsPlayer(lines, kindOf, rate, onLine) {
       paint(0);
       await speak(lines[idx][1], kindOf(lines[idx][0], idx), rate * mult);
       if (my !== token) return;
-      idx++; await new Promise(r => setTimeout(r, 120));
+      idx++;
     }
     stopTick();
     if (my === token) { playing = false; btn.innerHTML = ICON.play; el.classList.remove("on"); if (idx >= lines.length) { idx = lines.length - 1; paint(1); idx = 0; } else paint(0); onLine && onLine(-1); }
