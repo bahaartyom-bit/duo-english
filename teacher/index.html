@@ -3838,7 +3838,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Одинаковый порядок на всех устройствах: случайность зависит от ученика, урока и шага
-const APP_VER = "v35";
+const APP_VER = "v36";
 // GitHub Pages: браузер держит страницу до 10 мин — сверяем версию с сервером и при новой перезагружаем в обход кэша
 if (/github\.io$/.test(location.hostname)) fetch(location.pathname, { cache: "no-store" }).then(r => r.text()).then(t => { const m = t.match(/APP_VER = "(v\d+)"/); if (m && m[1] !== APP_VER) location.replace(location.pathname + "?v=" + m[1]); }).catch(() => {});
 let _seed = 1;
@@ -4625,6 +4625,8 @@ Object.assign(STUDENTS, {
   asem: stuB1("Asem", B1A, "Elementary · Unit 7–15 · 15 уроков"),
   aziza: stuI("Aziza"), asmira: stuI("Asmira"), bekjon: stuI("Bekjon"),
 });
+// Диёра — как остальные IELTS-ученики (Mock Exam, меню из 5 вкладок)
+Object.assign(STUDENTS.diyora, { mock: true, label: { uz: "IELTS Academic", ru: "IELTS Academic — 12 уроков + 5 полных Mock Test" } });
 let studentId = STUDENTS[store.get("es_student", "nilufar")] ? store.get("es_student", "nilufar") : "nilufar";
 if (STUDENTS[locked()]) studentId = locked();
 const STU = () => STUDENTS[studentId];
@@ -6145,6 +6147,17 @@ function mockTimer(st, sec, i) {
   const id = setInterval(tick, 1000); tick();
 }
 
+// Диёра получила Mock: задания Mock стоят в банке первыми, поэтому её старые результаты и тексты Writing сдвигаем (один раз)
+(function () {
+  const id = "diyora", flag = "es_mockmig_" + id; if (store.get(flag, 0)) return;
+  const k = "es_bank_" + id, r = store.get(k, {}), out = {};
+  for (const [key, v] of Object.entries(r)) { const [sec, i] = key.split(":"); out[BANK_M[sec] && /^\d+$/.test(i) ? sec + ":" + (+i + BANK_M[sec].length) : key] = v; }
+  store.set(k, out);
+  const n = BANK_I.writing.length, sh = BANK_M.writing.length, old = [];
+  for (let i = 0; i < n; i++) { old[i] = store.get(`es_bw_${id}_${i}`, null); if (old[i] != null) store.set(`es_bw_${id}_${i}`, ""); }
+  old.forEach((v, i) => { if (v != null) store.set(`es_bw_${id}_${i + sh}`, v); });
+  store.set(flag, 1);
+})();
 applyStudentLang(); setLang(lang);
 
 </script>
