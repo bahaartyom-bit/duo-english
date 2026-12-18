@@ -3824,7 +3824,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Одинаковый порядок на всех устройствах: случайность зависит от ученика, урока и шага
-const APP_VER = "v30";
+const APP_VER = "v31";
 // GitHub Pages: браузер держит страницу до 10 мин — сверяем версию с сервером и при новой перезагружаем в обход кэша
 if (/github\.io$/.test(location.hostname)) fetch(location.pathname, { cache: "no-store" }).then(r => r.text()).then(t => { const m = t.match(/APP_VER = "(v\d+)"/); if (m && m[1] !== APP_VER) location.replace(location.pathname + "?v=" + m[1]); }).catch(() => {});
 let _seed = 1;
@@ -3886,13 +3886,20 @@ const AUD = { base: /github\.io$/.test(location.hostname) ? "/duo-english/audio/
 if (location.protocol.startsWith("http")) fetch(AUD.base + "index.json").then(r => r.json()).then(a => { AUD.set = new Set(a); }).catch(() => {});
 const audKind = k => ({ male: "male", gbm: "gbm", gbf: "gbf" })[k] || "female";
 function stopSpeech() { speechSynthesis.cancel(); if (AUD.el) { AUD.el.onended = AUD.el.onerror = null; AUD.el.pause(); if (AUD.done) AUD.done(); } }
+// spelling «K-A-R-I» → «K, A, R, I»: буквы по одной, как на экзамене
+const spellOut = t => String(t).replace(/\b[A-Z](?:-[A-Z])+\b/g, m => m.split("-").join(", "));
+const audUrl = (text, kind) => { if (!AUD.set || ["nilufar", "diyora"].includes(studentId)) return null; const k = sayKey(audKind(kind), cleanSay(spellOut(text))); return AUD.set.has(k) ? AUD.base + k + ".mp3" : null; };
+AUD.blob = {};
+// заранее скачать mp3 реплик, чтобы между ними не было пауз на загрузку
+function preloadSay(text, kind) { const u = audUrl(text, kind); if (u && !AUD.blob[u]) AUD.blob[u] = fetch(u).then(r => r.blob()).then(b => { AUD.blob[u] = URL.createObjectURL(b); }).catch(() => { delete AUD.blob[u]; }); }
 function speak(text, kind = "female", rate = 0.9) {
-  const key = AUD.set && !["nilufar", "diyora"].includes(studentId) ? sayKey(audKind(kind), cleanSay(text)) : null;
-  if (key && AUD.set.has(key)) return new Promise(res => {
+  if (!["nilufar", "diyora"].includes(studentId)) text = spellOut(text);
+  const url = audUrl(text, kind);
+  if (url) return new Promise(res => {
     clearTimeout(speakTimer); stopSpeech();
     const el = AUD.el = AUD.el || new Audio(); let fin = false;
     const done = AUD.done = () => { if (!fin) { fin = true; AUD.done = null; res(); } };
-    el.src = AUD.base + key + ".mp3"; el.playbackRate = Math.max(0.6, Math.min(1.5, rate / 0.9)); el.onended = done;
+    el.src = typeof AUD.blob[url] === "string" ? AUD.blob[url] : url; el.playbackRate = Math.max(0.6, Math.min(1.5, rate / 0.9)); el.onended = done;
     el.onerror = () => { done(); }; el.play().catch(done);
   });
   return new Promise(res => {
@@ -5324,6 +5331,7 @@ function ttsPlayer(lines, kindOf, rate, onLine) {
   };
   const stopTick = () => { clearInterval(tick); tick = null; };
   const run = async () => {
+    lines.forEach((l, i) => preloadSay(l[1], kindOf(l[0], i)));
     const my = ++token; playing = true; btn.innerHTML = "❚❚"; el.classList.add("on");
     while (playing && my === token && idx < lines.length) {
       if (!document.contains(el)) { playing = false; break; }
@@ -5331,7 +5339,7 @@ function ttsPlayer(lines, kindOf, rate, onLine) {
       paint(0);
       await speak(lines[idx][1], kindOf(lines[idx][0], idx), rate * mult);
       if (my !== token) return;
-      idx++; await new Promise(r => setTimeout(r, 450));
+      idx++; await new Promise(r => setTimeout(r, ["nilufar", "diyora"].includes(studentId) ? 450 : 120));
     }
     stopTick();
     if (my === token) { playing = false; btn.innerHTML = ICON.play; el.classList.remove("on"); if (idx >= lines.length) { idx = lines.length - 1; paint(1); idx = 0; } else paint(0); onLine && onLine(-1); }
@@ -5500,8 +5508,11 @@ const SECS = () => [["lessons", RU("Уроки", "Darslar"), ICON.book], ...(STU
     ["dict", RU("Словарь", "Lug'at"), svg('<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/>', 18)],
     ["verbs", RU("Глаголы", "Fe'llar"), svg('<path d="M4 6h16M4 12h16M4 18h10"/>', 18)],
     ["tests", RU("Мини-тесты", "Testlar"), svg('<path d="M9 11l3 3 8-8"/><circle cx="12" cy="12" r="10"/>', 18)]] : [x]);
+// Mock-ученики (IELTS): в меню только Уроки, Mock, Словарь, Грамматика, Домашка; навыки — внутри Mock
+const MOCK_NAV = ["lessons", "mock", "dict", "grammar", "homework"], MOCK_SKILLS = ["reading", "listening", "writing", "speaking"];
 function withNav(html, active) {
-  return `<div class="layout"><nav class="side">${SECS().map(([k, t, ic]) => `<button class="${k === active ? "on" : ""}" data-s="${k}">${ic}<span>${t}</span>${BANK()[k] ? `<em>${secDone(k)}/${(BANK()[k] || []).length}</em>` : ""}</button>`).join("")}</nav><div class="mainc">${html}</div></div>`;
+  if (STU().mock && MOCK_SKILLS.includes(active)) active = "mock";
+  return `<div class="layout"><nav class="side">${SECS().filter(([k]) => !STU().mock || MOCK_NAV.includes(k)).map(([k, t, ic]) => `<button class="${k === active ? "on" : ""}" data-s="${k}">${ic}<span>${t}</span>${BANK()[k] ? `<em>${secDone(k)}/${(BANK()[k] || []).length}</em>` : ""}</button>`).join("")}</nav><div class="mainc">${html}</div></div>`;
 }
 function bindNav() {
   app.querySelectorAll(".side button").forEach(b => b.onclick = () => { current = b.dataset.s === "lessons" ? { view: "home" } : { view: "sec", sec: b.dataset.s }; route(); });
@@ -5649,9 +5660,9 @@ function mockView(h) {
       <h3>Reading · 60 min · 40 questions</h3><div class="blist">${m.ref.reading.map((i, k) => part("reading", i, k + 1)).join("")}</div>
       <h3>Writing · 60 min</h3><div class="blist">${m.ref.writing.map((i, k) => part("writing", i, k + 1)).join("")}</div>
       <h3>Speaking · 11–14 min</h3><div class="blist">${m.ref.speaking.map((i, k) => part("speaking", i, k + 1)).join("")}</div></div>`;
-  }).join("");
+  }).join("") + `<div class="panel"><h2>${RU("Отдельно по навыкам", "Ko'nikmalar bo'yicha")}</h2><div class="blist">${MOCK_SKILLS.map(k => { const x = SECS().find(y => y[0] === k); return `<button class="bitem skill" data-sk="${k}"><span class="bn">${x[2]}</span><div><b>${x[1]}</b><small>${secDone(k)}/${its[k].length}</small></div></button>`; }).join("")}</div></div>`;
   app.innerHTML = withNav(h, "mock"); bindNav();
-  app.querySelectorAll(".bitem").forEach(b => b.onclick = () => { current = { view: "item", sec: b.dataset.s, i: +b.dataset.i }; route(); });
+  app.querySelectorAll(".bitem").forEach(b => b.onclick = () => { current = b.dataset.sk ? { view: "sec", sec: b.dataset.sk } : { view: "item", sec: b.dataset.s, i: +b.dataset.i }; route(); });
   window.scrollTo({ top: 0 });
 }
 // простой график для Writing Task 1: { type: "bar" | "line", unit, labels, series: [{ name, data }] }
