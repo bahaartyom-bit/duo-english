@@ -3825,7 +3825,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Одинаковый порядок на всех устройствах: случайность зависит от ученика, урока и шага
-const APP_VER = "v31";
+const APP_VER = "v32";
 // GitHub Pages: браузер держит страницу до 10 мин — сверяем версию с сервером и при новой перезагружаем в обход кэша
 if (/github\.io$/.test(location.hostname)) fetch(location.pathname, { cache: "no-store" }).then(r => r.text()).then(t => { const m = t.match(/APP_VER = "(v\d+)"/); if (m && m[1] !== APP_VER) location.replace(location.pathname + "?v=" + m[1]); }).catch(() => {});
 let _seed = 1;
@@ -5340,7 +5340,7 @@ function ttsPlayer(lines, kindOf, rate, onLine) {
       paint(0);
       await speak(lines[idx][1], kindOf(lines[idx][0], idx), rate * mult);
       if (my !== token) return;
-      idx++; await new Promise(r => setTimeout(r, ["nilufar", "diyora"].includes(studentId) ? 450 : 120));
+      idx++; await new Promise(r => setTimeout(r, 120));
     }
     stopTick();
     if (my === token) { playing = false; btn.innerHTML = ICON.play; el.classList.remove("on"); if (idx >= lines.length) { idx = lines.length - 1; paint(1); idx = 0; } else paint(0); onLine && onLine(-1); }
