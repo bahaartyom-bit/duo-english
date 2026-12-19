@@ -3846,7 +3846,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Одинаковый порядок на всех устройствах: случайность зависит от ученика, урока и шага
-const APP_VER = "v37";
+const APP_VER = "v38";
 // GitHub Pages: браузер держит страницу до 10 мин — сверяем версию с сервером и при новой перезагружаем в обход кэша
 if (/github\.io$/.test(location.hostname)) fetch(location.pathname, { cache: "no-store" }).then(r => r.text()).then(t => { const m = t.match(/APP_VER = "(v\d+)"/); if (m && m[1] !== APP_VER) location.replace(location.pathname + "?v=" + m[1]); }).catch(() => {});
 let _seed = 1;
@@ -5996,6 +5996,11 @@ function mockView(h) {
     return `<button class="bitem ${done ? "ok" : ""}" data-s="${sec}" data-i="${i}"><span class="bn">${label}</span><div><b>${esc(its[sec][i].t.replace(/^Mock \d+ · /, ""))}</b><small>${esc(itemSub(sec, its[sec][i]))}</small></div>${done ? `<span class="bres">${v != null ? v : "✓"}</span>` : ""}</button>`; };
   const run = store.get(runKey(), null);
   h += `<div class="panel mrules"><b>${RU("Как настоящий IELTS", "Haqiqiy IELTS kabi")}</b><span>Listening 30 min → Reading 60 min → Writing 60 min → Speaking</span></div>`;
+  // график роста: Band Listening / Reading по пройденным тестам
+  const sum = (m, sec) => { const v = m.ref[sec].map(i => raw(sec, i)); return v.every(x => x != null) ? toBand(sec, v.reduce((a, b) => a + b, 0)) : null; };
+  const doneM = MOCKS.filter(m => sum(m, "listening") != null || sum(m, "reading") != null);
+  if (doneM.length) h += `<h3>${RU("Мой прогресс (Band)", "Mening natijam (Band)")}</h3>` + chartSVG({ type: doneM.length > 1 ? "line" : "bar", unit: "Band", labels: doneM.map(m => m.t.replace("Mock Test ", "Mock ")),
+    series: [{ name: "Listening", data: doneM.map(m => +sum(m, "listening") || 0) }, { name: "Reading", data: doneM.map(m => +sum(m, "reading") || 0) }] });
   h += MOCKS.map((m, k) => {
     const band = sec => { const v = m.ref[sec].map(i => raw(sec, i)); return v.every(x => x != null) ? `${v.reduce((a, b) => a + b, 0)}/40 → <b>Band ${toBand(sec, v.reduce((a, b) => a + b, 0))}</b>` : "—"; };
     const live = run && run.k === k, done = store.get(doneKey(k), 0);
@@ -6011,7 +6016,7 @@ function mockView(h) {
 }
 // простой график для Writing Task 1: { type: "bar" | "line", unit, labels, series: [{ name, data }] }
 function chartSVG(c) {
-  const W = 560, H = 300, L = 46, B = 40, T = 22, R = 12, peak = Math.max(...c.series.flatMap(s => s.data)), step = peak <= 50 ? 10 : peak <= 100 ? 20 : 50, max = Math.ceil(peak * 1.1 / step) * step;
+  const W = 560, H = 300, L = 46, B = 40, T = 22, R = 12, peak = Math.max(...c.series.flatMap(s => s.data)), step = peak <= 10 ? 1 : peak <= 50 ? 10 : peak <= 100 ? 20 : 50, max = Math.ceil(peak * 1.1 / step) * step;
   const col = ["#2f6fdb", "#e2733a", "#2a9d6f", "#8a5cd6"], x0 = i => L + (W - L - R) * (i + 0.5) / c.labels.length, y = v => H - B - (H - B - T) * v / max;
   let g = "";
   for (let v = 0; v <= max; v += step) { g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#ccc" stroke-width="0.6"/><text x="${L - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end">${Math.round(v)}</text>`; }
