@@ -415,6 +415,13 @@ input, textarea, select { border-radius: 16px; }
 .tplayer.exam .tp-b, .tplayer.exam .tp-rate { display: none; }
 .tplayer.exam .tp-bar { pointer-events: none; }
 
+.mmodal { position: fixed; inset: 0; background: rgba(10,20,30,.55); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+.mmodal .panel { max-width: 460px; width: 100%; margin: 0; }
+.mmodal ul { margin: 8px 0 12px 18px; line-height: 1.7; }
+.mrules { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.mcard .actions { margin-top: 10px; }
+.mnext { justify-content: flex-end; margin-top: 18px; }
+
 </style>
 <link rel="icon" href="data:image/png;base64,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">
 </head>
@@ -3839,7 +3846,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Одинаковый порядок на всех устройствах: случайность зависит от ученика, урока и шага
-const APP_VER = "v36";
+const APP_VER = "v37";
 // GitHub Pages: браузер держит страницу до 10 мин — сверяем версию с сервером и при новой перезагружаем в обход кэша
 if (/github\.io$/.test(location.hostname)) fetch(location.pathname, { cache: "no-store" }).then(r => r.text()).then(t => { const m = t.match(/APP_VER = "(v\d+)"/); if (m && m[1] !== APP_VER) location.replace(location.pathname + "?v=" + m[1]); }).catch(() => {});
 let _seed = 1;
@@ -5861,7 +5868,7 @@ const SEC_INFO_F = () => ({
   listening: [RU("Нажмите ▶, послушайте и ответьте. Можно слушать несколько раз.", "▶ ni bosing, tinglang va javob bering. Bir necha marta tinglash mumkin."), "British-accent recordings with exam-style tasks. Try to answer after the first listening."],
   speaking: [RU("Ответьте вслух на вопросы, потом сравните с образцом.", "Savollarga ovoz chiqarib javob bering, keyin namuna bilan solishtiring."), "Parts 1–3. Use the timers, answer aloud, then compare with the model."],
   writing: [RU("Напишите текст и отправьте учителю в Telegram.", "Matn yozing va o'qituvchiga Telegramda yuboring."), "Task 1 and Task 2 prompts. Write, count words, send to your teacher."],
-  mock: ["", "Two full IELTS Academic tests: Listening (4 parts, 40 questions, 30 min), Reading (3 passages, 40 questions, 60 min), Writing (Task 1 + Task 2, 60 min) and Speaking (Parts 1–3). Do each paper in one go, then check your band."],
+  mock: ["", "Five full IELTS Academic tests. Press Start: Listening, Reading, Writing and Speaking go one after another with real exam timing."],
   dict: [RU("Все слова урока и слова из текстов Reading и Listening. Нажмите 🔊, чтобы послушать.", ""), ""],
   verbs: [RU("Таблица неправильных глаголов (V1 — V2 — V3) и тренажёр.", ""), ""],
   tests: [RU("Мини-тест по каждым двум темам: выберите A, B или C. Результат сохраняется.", ""), ""],
@@ -5880,8 +5887,9 @@ function secView(sec) {
     app.querySelectorAll(".bitem").forEach(b => b.onclick = () => lessonView(+b.dataset.n, stp));
   } else {
     const items = BANK()[sec] || [];
-    h += `<div class="blist">${items.map((it, i) => { const r = res[sec + ":" + i]; const pct = r && r[1] ? Math.round(r[0] / r[1] * 100) : null;
-      return `<button class="bitem ${r ? "ok" : ""}" data-i="${i}"><span class="bn">${i + 1}</span><div><b>${esc(it.t)}</b><small>${esc(itemSub(sec, it))}</small></div>${r ? `<span class="bres">${pct != null ? pct + "%" : "✓"}</span>` : ""}</button>`; }).join("")}</div>`;
+    let n = 0;
+    h += `<div class="blist">${items.map((it, i) => { if (it.mock) return ""; n++; const r = res[sec + ":" + i]; const pct = r && r[1] ? Math.round(r[0] / r[1] * 100) : null;
+      return `<button class="bitem ${r ? "ok" : ""}" data-i="${i}"><span class="bn">${n}</span><div><b>${esc(it.t)}</b><small>${esc(itemSub(sec, it))}</small></div>${r ? `<span class="bres">${pct != null ? pct + "%" : "✓"}</span>` : ""}</button>`; }).join("")}</div>`;
     app.innerHTML = withNav(h, sec); bindNav();
     app.querySelectorAll(".bitem").forEach(b => b.onclick = () => { current = { view: "item", sec, i: +b.dataset.i }; route(); });
   }
@@ -5924,7 +5932,7 @@ function itemView(sec, i) {
       <div class="panel rtext"><div class="tag">Reading ${i + 1}${it.ty ? " · " + esc(it.ty) : ""}</div><h2>${esc(it.t)}</h2>${it.tip ? `<div class="explain"><b>Tip:</b> ${esc(it.tip)}</div>` : ""}<div id="tm"></div>
       <div class="ireading full">${sentHTML(it.x, null, it.lab)}</div>
       <div class="actions"><button class="btn primary" id="goq">${ielts ? "Go to questions" : RU("К вопросам", "Savollarga")} →</button></div></div><div class="rq"></div>`;
-    if (it.mock) st.classList.add("nodict"); else if (ielts) $("#tm").appendChild(timerBox("Suggested time", (it.min || 15) * 60));
+    if (it.mock) st.classList.add("nodict");
     qs($(".rq", st));
     const setV = v => { st.dataset.v = v; st.querySelectorAll(".rtoggle button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); window.scrollTo({ top: 0, behavior: "smooth" }); };
     st.querySelectorAll(".rtoggle button").forEach(b => b.onclick = () => setV(b.dataset.v)); $("#goq").onclick = () => setV("q");
@@ -5948,7 +5956,7 @@ function itemView(sec, i) {
     if (it.p3) h += blk("Part 3", it.p3);
     if (it.m) h += `<div class="panel"><button class="btn" id="sm">${ielts ? "Show band 7+ model answer" : RU("Показать образец ответа", "Namunani ko'rish")}</button><div class="ireading" id="smx" style="display:none;margin-top:12px"><p>${esc(it.m)}</p></div></div>`;
     st.innerHTML = h;
-    const t2 = $("#t2"); if (t2) { const sp = timerBox("Speak", 120); t2.appendChild(timerBox("Prepare", 60, () => sp.start())); t2.appendChild(sp); } // после подготовки сразу идёт время на ответ
+    const t2 = $("#t2"); if (t2 && it.mock) { const sp = timerBox("Speak", 120); t2.appendChild(timerBox("Prepare", 60, () => sp.start())); t2.appendChild(sp); } // после подготовки сразу идёт время на ответ
     const sm = $("#sm"); if (sm) sm.onclick = () => { const x = $("#smx"); x.style.display = x.style.display === "none" ? "block" : "none"; };
     const a = document.createElement("div"); a.className = "actions"; a.innerHTML = `<button class="btn navy">${RU("Готово ✓", "Tayyor ✓")}</button>`; st.appendChild(a);
     $("button", a).onclick = () => { saveRes(sec, i, 0, 0); toast(RU("Отмечено ✓", "Belgilandi ✓")); current = { view: "sec", sec }; route(); };
@@ -5959,7 +5967,6 @@ function itemView(sec, i) {
       ${it.m ? `<button class="btn" id="wm">${ielts ? "Show model" : RU("Показать образец", "Namunani ko'rish")}</button><div class="ireading" id="wmx" style="display:none;margin-top:10px"><p>${esc(it.m)}</p></div>` : ""}</div>
       <div class="panel"><div id="wt"></div><textarea class="ti" id="wtext" rows="10" placeholder="${esc(T().writeHere)}"></textarea>
       <div class="actions"><span class="score" id="wcount"></span><button class="btn navy" id="wcopy">${ICON.copy} ${RU("Отправить учителю (скопировать)", "O'qituvchiga yuborish (nusxa)")}</button></div></div>`;
-    if (it.min && !it.mock) $("#wt").appendChild(timerBox("Time", it.min * 60));
     const wm = $("#wm"); if (wm) wm.onclick = () => { const x = $("#wmx"); x.style.display = x.style.display === "none" ? "block" : "none"; };
     const ta = $("#wtext"); ta.value = store.get(key, "");
     const cnt = () => { const c = (ta.value.trim().match(/\S+/g) || []).length; $("#wcount").textContent = `${c} words` + (it.w ? (c < it.w ? ` / ${it.w}` : " ✓") : ""); store.set(key, ta.value); };
@@ -5974,7 +5981,7 @@ function itemView(sec, i) {
     const a = document.createElement("div"); a.className = "actions"; a.innerHTML = `<button class="btn">${ICON.redo} ${RU("Пройти ещё раз", "Qaytadan")}</button><button class="btn navy">${RU("Другие тесты", "Boshqa testlar")}</button>`; st.appendChild(a);
     const [re, ot] = a.querySelectorAll("button"); re.onclick = () => route(); ot.onclick = () => { current = { view: "sec", sec }; route(); };
   }
-  if (it.mock) mockTimer(st, sec, i);
+  if (it.mock) mockRun(st, sec, i);
   window.scrollTo({ top: 0 });
 }
 
@@ -5987,16 +5994,19 @@ function mockView(h) {
   const raw = (sec, i) => { const r = res[sec + ":" + i], n = its[sec][i].q.reduce((a, q) => a + q.items.length, 0); return r && r[1] ? Math.round(r[0] / r[1] * n) : null; };
   const part = (sec, i, label) => { const v = sec === "listening" || sec === "reading" ? raw(sec, i) : null, done = res[sec + ":" + i];
     return `<button class="bitem ${done ? "ok" : ""}" data-s="${sec}" data-i="${i}"><span class="bn">${label}</span><div><b>${esc(its[sec][i].t.replace(/^Mock \d+ · /, ""))}</b><small>${esc(itemSub(sec, its[sec][i]))}</small></div>${done ? `<span class="bres">${v != null ? v : "✓"}</span>` : ""}</button>`; };
-  h += MOCKS.map(m => {
+  const run = store.get(runKey(), null);
+  h += `<div class="panel mrules"><b>${RU("Как настоящий IELTS", "Haqiqiy IELTS kabi")}</b><span>Listening 30 min → Reading 60 min → Writing 60 min → Speaking</span></div>`;
+  h += MOCKS.map((m, k) => {
     const band = sec => { const v = m.ref[sec].map(i => raw(sec, i)); return v.every(x => x != null) ? `${v.reduce((a, b) => a + b, 0)}/40 → <b>Band ${toBand(sec, v.reduce((a, b) => a + b, 0))}</b>` : "—"; };
-    return `<div class="panel"><h2>${esc(m.t)}</h2><p class="muted">Listening: ${band("listening")} · Reading: ${band("reading")}</p>
-      <h3>Listening · 30 min · 40 questions</h3><div class="blist">${m.ref.listening.map((i, k) => part("listening", i, k + 1)).join("")}</div>
-      <h3>Reading · 60 min · 40 questions</h3><div class="blist">${m.ref.reading.map((i, k) => part("reading", i, k + 1)).join("")}</div>
-      <h3>Writing · 60 min</h3><div class="blist">${m.ref.writing.map((i, k) => part("writing", i, k + 1)).join("")}</div>
-      <h3>Speaking · 11–14 min</h3><div class="blist">${m.ref.speaking.map((i, k) => part("speaking", i, k + 1)).join("")}</div></div>`;
-  }).join("") + `<div class="panel"><h2>${RU("Отдельно по навыкам", "Ko'nikmalar bo'yicha")}</h2><div class="blist">${MOCK_SKILLS.map(k => { const x = SECS().find(y => y[0] === k); return `<button class="bitem skill" data-sk="${k}"><span class="bn">${x[2]}</span><div><b>${x[1]}</b><small>${secDone(k)}/${its[k].length}</small></div></button>`; }).join("")}</div></div>`;
+    const live = run && run.k === k, done = store.get(doneKey(k), 0);
+    const btns = live ? `<button class="btn primary" data-go="1">▶ ${RU("Продолжить", "Davom etish")}</button><button class="btn" data-start="${k}">↺ ${RU("Начать заново", "Qaytadan")}</button>`
+      : `<button class="btn primary" data-start="${k}">${done ? "↺ " + RU("Пройти ещё раз", "Qayta topshirish") : "▶ " + RU("Начать Mock", "Mockni boshlash")}</button>`;
+    return `<div class="panel mcard"><h2>${esc(m.t)}</h2><p class="muted">${live ? RU("Идёт: ", "Davom etmoqda: ") + cap(mockSteps(k)[run.pos][0]) : `Listening: ${band("listening")} · Reading: ${band("reading")}`}</p><div class="actions">${btns}</div></div>`;
+  }).join("") + `<div class="panel"><h2>${RU("Практика по навыкам", "Ko'nikmalar bo'yicha mashq")}</h2><p class="muted">${RU("Без таймера: аудио можно ставить на паузу и перематывать.", "Taymersiz: audioni to'xtatish va o'tkazish mumkin.")}</p><div class="blist">${MOCK_SKILLS.map(k => { const x = SECS().find(y => y[0] === k); return `<button class="bitem skill" data-sk="${k}"><span class="bn">${x[2]}</span><div><b>${x[1]}</b><small>${its[k].filter(t => !t.mock).length}</small></div></button>`; }).join("")}</div></div>`;
   app.innerHTML = withNav(h, "mock"); bindNav();
-  app.querySelectorAll(".bitem").forEach(b => b.onclick = () => { current = b.dataset.sk ? { view: "sec", sec: b.dataset.sk } : { view: "item", sec: b.dataset.s, i: +b.dataset.i }; route(); });
+  app.querySelectorAll(".bitem").forEach(b => b.onclick = () => { current = { view: "sec", sec: b.dataset.sk }; route(); });
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = mockGo);
+  app.querySelectorAll("[data-start]").forEach(b => b.onclick = () => mockAsk(+b.dataset.start));
   window.scrollTo({ top: 0 });
 }
 // простой график для Writing Task 1: { type: "bar" | "line", unit, labels, series: [{ name, data }] }
@@ -6130,19 +6140,57 @@ function bindHomeExtras() {
 const MOCK_MIN = { listening: 30, reading: 60, writing: 60 };
 function mockOf(sec, i) { const k = MOCKS.findIndex(m => (m.ref[sec] || []).includes(i)); return k < 0 ? null : k; }
 const mtKey = (k, sec) => `es_mt_${studentId}_${k}_${sec}`;
+const MORDER = ["listening", "reading", "writing", "speaking"], cap = x => x[0].toUpperCase() + x.slice(1);
+const runKey = () => "es_mrun_" + studentId, doneKey = k => `es_mdone_${studentId}_${k}`;
+const mockSteps = k => MORDER.flatMap(s => MOCKS[k].ref[s].map(i => [s, i]));
+const mockSubmit = st => st.querySelectorAll(".actions .btn.primary:not(#goq)").forEach(b => { if (!b.disabled) b.click(); });
+function mockGo() { const r = store.get(runKey(), null), [sec, i] = mockSteps(r.k)[r.pos]; current = { view: "item", sec, i }; route(); }
+function mockNext(wholeSection) {
+  const r = store.get(runKey(), null), steps = mockSteps(r.k), sec = steps[r.pos][0];
+  let p = r.pos + 1; if (wholeSection) while (p < steps.length && steps[p][0] === sec) { const [s2, j] = steps[p]; if (!bankRes()[s2 + ":" + j]) saveRes(s2, j, 0, 1); p++; } // не открытые части = 0 баллов
+  if (p >= steps.length) { store.set(runKey(), null); store.set(doneKey(r.k), 1); toast(RU("Mock Test завершён ✓", "Mock Test tugadi ✓")); current = { view: "sec", sec: "mock" }; return route(); }
+  store.set(runKey(), { k: r.k, pos: p }); mockGo();
+}
+// окно «Вы уверены?» перед запуском
+function mockAsk(k) {
+  const m = document.createElement("div"); m.className = "mmodal";
+  m.innerHTML = `<div class="panel"><h2>${esc(MOCKS[k].t)}</h2><p>${RU("Вы уверены, что хотите начать? Всё пройдёт по правилам IELTS:", "Boshlashga ishonchingiz komilmi? Hammasi IELTS qoidalari bo'yicha:")}</p>
+    <ul><li><b>Listening</b> — 30 min, ${RU("запись звучит один раз, без паузы", "yozuv bir marta, pauzasiz")}</li><li><b>Reading</b> — 60 min</li><li><b>Writing</b> — 60 min</li><li><b>Speaking</b> — 11–14 min</li></ul>
+    <p class="muted">${RU("Когда время кончается, ответы отправляются сами. Вернуться к прошлой части нельзя. Прошлый результат этого теста сотрётся.", "Vaqt tugasa, javoblar o'zi yuboriladi. Oldingi qismga qaytib bo'lmaydi.")}</p>
+    <div class="actions"><button class="btn" data-x>${RU("Отмена", "Bekor qilish")}</button><button class="btn primary" data-ok>▶ ${RU("Начать", "Boshlash")}</button></div></div>`;
+  document.body.appendChild(m);
+  m.onclick = e => { if (e.target === m || e.target.closest("[data-x]")) m.remove(); };
+  $("[data-ok]", m).onclick = () => {
+    m.remove(); const r = bankRes();
+    MORDER.forEach(sec => { store.set(mtKey(k, sec), 0); MOCKS[k].ref[sec].forEach(j => { delete r[sec + ":" + j]; store.set("es_lu_" + studentId + "_" + j, 0); if (sec === "writing") store.set(`es_bw_${studentId}_${j}`, ""); }); });
+    store.set(bankKey(), r); store.set(doneKey(k), 0); store.set(runKey(), { k, pos: 0 }); mockGo();
+  };
+}
+// внутри запущенного Mock: таймер раздела и кнопка «дальше» (назад нельзя)
+function mockRun(st, sec, i) {
+  const r = store.get(runKey(), null), steps = r && mockSteps(r.k);
+  if (!r || steps[r.pos][0] !== sec || steps[r.pos][1] !== i) { current = { view: "sec", sec: "mock" }; return route(); }
+  $("#bk").onclick = () => { current = { view: "sec", sec: "mock" }; route(); };
+  if (sec === "speaking") st.lastElementChild.remove(); // кнопка «Готово» практики
+  const next = steps[r.pos + 1], endSec = !next || next[0] !== sec;
+  const a = document.createElement("div"); a.className = "actions mnext";
+  a.innerHTML = `<button class="btn navy">${!next ? RU("Завершить Mock ✓", "Mockni tugatish ✓") : endSec ? `${RU("Завершить", "Tugatish")} ${cap(sec)} → ${cap(next[0])}` : RU("Следующая часть →", "Keyingi qism →")}</button>`;
+  st.appendChild(a);
+  $("button", a).onclick = () => { if (endSec && !confirm(RU(`Завершить ${cap(sec)}? Вернуться к нему будет нельзя.`, `${cap(sec)} tugatilsinmi?`))) return;
+    mockSubmit(st); if (sec === "writing" || sec === "speaking") saveRes(sec, i, 0, 0); mockNext(false); };
+  if (MOCK_MIN[sec]) mockTimer(st, sec, i);
+}
 function mockTimer(st, sec, i) {
-  const k = mockOf(sec, i); if (k == null || !MOCK_MIN[sec]) return;
+  const k = mockOf(sec, i);
   if (!store.get(mtKey(k, sec), 0)) store.set(mtKey(k, sec), Date.now());
   const end = store.get(mtKey(k, sec), 0) + MOCK_MIN[sec] * 60000;
   const bar = document.createElement("div"); bar.className = "mtimer";
-  bar.innerHTML = `<span>${esc(MOCKS[k].t)} · ${sec[0].toUpperCase() + sec.slice(1)} · ${MOCK_MIN[sec]} min</span><b></b><button class="btn">↺ ${RU("Начать заново", "Qaytadan")}</button>`;
+  bar.innerHTML = `<span>${esc(MOCKS[k].t)} · ${cap(sec)} · ${MOCK_MIN[sec]} min</span><b></b>`;
   st.prepend(bar);
-  $("button", bar).onclick = () => { if (!confirm(RU("Начать раздел заново? Таймер и ответы этого раздела сбросятся.", "Bo'limni qaytadan boshlaysizmi?"))) return;
-    store.set(mtKey(k, sec), 0); const r = bankRes(); MOCKS[k].ref[sec].forEach(j => { delete r[sec + ":" + j]; store.set("es_lu_" + studentId + "_" + j, 0); }); store.set(bankKey(), r); route(); };
   const over = () => {
     bar.classList.add("over"); $("b", bar).textContent = "Time is up";
-    st.querySelectorAll(".actions .btn.primary").forEach(b => { if (!b.disabled && b.offsetParent) b.click(); });
-    st.querySelectorAll(".opt, textarea, input").forEach(x => x.disabled = true);
+    mockSubmit(st); if (sec === "writing") MOCKS[k].ref.writing.forEach(j => saveRes(sec, j, 0, 0));
+    alert(RU(`Время ${cap(sec)} закончилось — ответы отправлены.`, `${cap(sec)} vaqti tugadi.`)); mockNext(true);
   };
   const tick = () => { if (!document.contains(bar)) return clearInterval(id); const left = Math.round((end - Date.now()) / 1000); if (left <= 0) { clearInterval(id); over(); } else $("b", bar).textContent = fmtTime(left); };
   const id = setInterval(tick, 1000); tick();
