@@ -4692,7 +4692,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Одинаковый порядок на всех устройствах: случайность зависит от ученика, урока и шага
-const APP_VER = "v42";
+const APP_VER = "v43";
 // GitHub Pages: браузер держит страницу до 10 мин — сверяем версию с сервером и при новой перезагружаем в обход кэша
 if (/github\.io$/.test(location.hostname)) fetch(location.pathname, { cache: "no-store" }).then(r => r.text()).then(t => { const m = t.match(/APP_VER = "(v\d+)"/); if (m && m[1] !== APP_VER) location.replace(location.pathname + "?v=" + m[1]); }).catch(() => {});
 let _seed = 1;
@@ -5865,7 +5865,7 @@ $("#setBtn").onclick = () => {
 
 let snowfall;
 function snowSync() {
-  if (!FX.snow || calm.matches || document.hidden || !["home", "sec", "hist"].includes(current.view)) {
+  if (!FX.snow || calm.matches || document.hidden || !["who", "home", "sec", "hist"].includes(current.view)) {
     snowfall?.stop(); snowfall = null; return;
   }
   if (snowfall) return snowfall.invalidate();
@@ -5879,12 +5879,12 @@ function snowSync() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.strokeStyle = "#dbe9ff"; ctx.lineCap = "round";
-    const count = innerWidth >= 700 ? 14 : 6;
+    ctx.strokeStyle = "#dbe9ff"; ctx.lineCap = "round"; ctx.lineWidth = 1.2;
+    const count = innerWidth >= 700 ? 40 : 22;
     if (flakes?.length !== count) flakes = Array.from({ length: count }, (_, i) => ({
-      x: i < Math.round(count * .7) ? (i % 2 ? rand(.84, .98) : rand(.02, .16)) : rand(.18, .82),
-      y: Math.random(), size: rand(3, 9), speed: 1 / rand(20, 40), drift: rand(10, 25),
-      phase: rand(0, 6.28), spin: rand(-.35, .35), alpha: rand(.08, .2), opacity: 0
+      x: i % 2 ? rand(.01, .99) : i % 4 ? rand(.84, .99) : rand(.01, .16),
+      y: Math.random(), size: rand(5, 12), speed: 1 / rand(20, 40), drift: rand(10, 25),
+      phase: rand(0, 6.28), spin: rand(-.35, .35), alpha: rand(.35, .75), opacity: 0
     }));
     invalidate();
   };
@@ -5894,8 +5894,11 @@ function snowSync() {
     const dt = Math.min(.1, (now - last) / 1000); last = now;
     if (now >= next) {
       next = now + 1000;
-      zones = [...document.querySelectorAll("header, #app .side, #app .ctabs, #app .page :is(.panel,.seg,.tcard,.hfilters,.sbar,.bitem,.lcard,.nextc,.step,.revc,.fcard,.summary,.report,.hero,.sechead,h1,h2,h3,h4,h5,h6,p,button,input,select,textarea)")]
-        .map(el => el.getBoundingClientRect()).filter(r => r.width && r.height && r.bottom >= -8 && r.top <= innerHeight + 8);
+      // гасим только под самим текстом и кнопками: карточки занимают почти весь телефон
+      const range = document.createRange(), text = [...document.querySelectorAll("#app .page *")].filter(el => [...el.childNodes].some(n => n.nodeType === 3 && n.data.trim()));
+      zones = [...document.querySelectorAll("header, #app .side, #app .ctabs, #app .page :is(.seg,button,input,select,textarea,svg)")].map(el => el.getBoundingClientRect())
+        .concat(text.map(el => { range.selectNodeContents(el); return range.getBoundingClientRect(); }))
+        .filter(r => r.width && r.height && r.bottom >= -8 && r.top <= innerHeight + 8);
     }
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     for (const f of flakes) {
