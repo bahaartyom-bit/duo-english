@@ -4699,9 +4699,27 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Одинаковый порядок на всех устройствах: случайность зависит от ученика, урока и шага
-const APP_VER = "v44";
+const APP_VER = "v45";
 // GitHub Pages: браузер держит страницу до 10 мин — сверяем версию с сервером и при новой перезагружаем в обход кэша
-if (/github\.io$/.test(location.hostname)) fetch(location.pathname, { cache: "no-store" }).then(r => r.text()).then(t => { const m = t.match(/APP_VER = "(v\d+)"/); if (m && m[1] !== APP_VER) location.replace(location.pathname + "?v=" + m[1]); }).catch(() => {});
+let newVer = "", verAt = 0;
+function checkVer() {
+  if (!/github\.io$/.test(location.hostname) || document.hidden || Date.now() - verAt < 12e4) return;
+  verAt = Date.now();
+  fetch(location.pathname, { cache: "no-cache" }).then(r => r.text()).then(t => {
+    const m = t.match(/APP_VER = "(v\d+)"/); newVer = m && m[1] !== APP_VER ? m[1] : ""; applyVer();
+  }).catch(() => { verAt = 0; });
+}
+// Перезагружаем только на спокойных экранах: урок, тест, код оценки и открытые окна не прерываем.
+function applyVer() {
+  if (!newVer || !["who", "home", "sec"].includes(current.view) || document.querySelector("dialog[open]")) return;
+  const tried = sessionStorage.getItem("es_upd") || "", [v, at] = tried.split("|");
+  if (v === newVer && Date.now() - at < 6e4) return; // GitHub ещё отдаёт старую копию — не зацикливаемся
+  sessionStorage.setItem("es_upd", newVer + "|" + Date.now());
+  location.replace(location.pathname + "?v=" + newVer);
+}
+checkVer();
+document.addEventListener("visibilitychange", checkVer);
+window.addEventListener("pageshow", checkVer);
 let _seed = 1;
 const seedFrom = str => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); _seed = (h >>> 0) || 1; };
 const rnd = () => { _seed = (_seed + 0x6D2B79F5) | 0; let t = _seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -4820,6 +4838,7 @@ $("#homeBtn").innerHTML = ICON.home; $("#voiceBtn").innerHTML = ICON.spk; $("#se
 // ---------------------------------------------------------------- навигация
 let current = { view: "home" };
 function route() {
+  applyVer();
   seedFrom((typeof studentId !== "undefined" ? studentId : "") + "|" + current.view + "|" + (current.n || "") + "|" + (current.sec || "") + "|" + (current.i ?? ""));
   if (!locked() || current.view === "who") return whoView();
   if (current.view === "lesson") return lessonView(current.n, current.step);
