@@ -3519,7 +3519,7 @@ const kPair = s => { const i = s.indexOf("="); return [s.slice(0, i).trim(), s.s
 const kFull = s => s.replace(/'m\b/g, " am").replace(/\b(he|she|it|that|what|where|there)'s\b/gi, "$1 is").replace(/'re\b/g, " are").replace(/'ve\b/g, " have").replace(/'ll\b/g, " will").replace(/\bcan't\b/g, "cannot").replace(/\bwon't\b/g, "will not").replace(/n't\b/g, " not");
 
 function kLesson(d) {
-  const words = d.w.map(x => { const [en, ru, pr] = Array.isArray(x) ? x : [...kPair(x), ""]; return { en, uz: ru, ru, pr: pr || "" }; });
+  const words = d.w && d.w.map(x => { const [en, ru, pr] = Array.isArray(x) ? x : [...kPair(x), ""]; return { en, uz: ru, ru, pr: pr || "" }; });
   const G = d.g.map(x => { const [s, a, ...w] = x.split("|"); return { s, o: [a, ...w], a }; });
   const F = d.f.map(x => x.split("|"));
   const GV = d.gv.map(x => { const [t, a] = kPair(x); return ["", t, a]; });
@@ -3551,13 +3551,13 @@ function kLesson(d) {
   };
   // домашка тоже собирается заново при каждом показе (вариант меняет набор)
   Object.defineProperty(lesson, "homework", { enumerable: true, get: () => [
-    { type: "match", title: KT("1. Соедините слово и перевод"), pairs: shuffle(words.filter(w => w.en.length <= 34)).slice(0, 6).map(w => [w.en, KT(w.ru)]) },
+    words && { type: "match", title: KT("1. Соедините слово и перевод"), pairs: shuffle(words.filter(w => w.en.length <= 34)).slice(0, 6).map(w => [w.en, KT(w.ru)]) },
     { type: "choose", title: KT("2. Выберите правильный вариант"), items: shuffle(G).slice(0, 6) },
     { type: "gap", title: KT("3. Поставьте глагол в нужную форму"), lines: shuffle(GV).slice(0, 4) },
     { type: "order", title: KT("4. Составьте предложения"), items: shuffle(d.o).slice(0, 3) },
     { type: "translate", title: KT("5. Переведите на английский"), items: shuffle(TR).slice(0, 4) },
     { type: "write", title: KT("6. " + wrT.replace(/^\d+\.\s*/, "")), hint: KT(wrEx || "") },
-  ] });
+  ].filter(Boolean).map((x, i) => words ? x : { ...x, title: KT(x.title.ru.replace(/^\d+/, i + 1)) }) }); // урок без слов: номера с 1
   return rxApply(lesson, window.RX.k[d.t] || { sp: d.sp });
 }
 
@@ -3661,6 +3661,36 @@ function kItemView(sec, i) {
 // Новые темы Elementary (Enterprise 2, юниты 7–15) и Pre-Intermediate (Enterprise 3, юниты 1–8) в формате уроков Камилы.
 // Ключ — короткий id; планы учеников собираются в STUDENTS (app.js) из этих уроков и уроков Камилы.
 window.K_B1 = {
+start: { t: "Let's start!", ru: "Повторение: to be, have got, can, местоимения", unit: "to be · have got · can", goal: "Повторить основу: to be, have got, can и местоимения.",
+  r: `<p><b>1. Местоимения</b></p>
+    <table style="overflow-wrap:normal;word-break:normal"><tr><th>Кто</th><th>Кого</th><th>Чей: my bag</th><th>Чей: it's mine</th></tr>
+    <tr><td>I</td><td>me</td><td>my</td><td>mine</td></tr><tr><td>you</td><td>you</td><td>your</td><td>yours</td></tr><tr><td>he</td><td>him</td><td>his</td><td>his</td></tr><tr><td>she</td><td>her</td><td>her</td><td>hers</td></tr><tr><td>it</td><td>it</td><td>its</td><td>—</td></tr><tr><td>we</td><td>us</td><td>our</td><td>ours</td></tr><tr><td>they</td><td>them</td><td>their</td><td>theirs</td></tr></table>
+    <p><i><b>She</b> is my friend. I know <b>her</b>. This is <b>her</b> bag. The bag is <b>hers</b>.</i></p>
+    <p><b>2. to be</b> — кто, какой, где. I <b>am</b>, he / she / it <b>is</b>, you / we / they <b>are</b>.</p>
+    <p><i>She <b>is</b> a doctor. They <b>aren't</b> at home. <b>Are</b> you tired? — Yes, I <b>am</b>.</i></p>
+    <p><b>3. have got</b> — «у меня есть». I / you / we / they <b>have got</b>, he / she / it <b>has got</b>.</p>
+    <p><i>I<b>'ve got</b> a brother. She <b>hasn't got</b> a car. <b>Have</b> you <b>got</b> a pet? — No, I <b>haven't</b>.</i></p>
+    <p><b>4. can</b> — «умею, могу». Одинаково для всех, дальше глагол <b>без to и без -s</b>.</p>
+    <p><i>He <b>can swim</b>. I <b>can't drive</b>. <b>Can</b> you <b>cook</b>? — Yes, I <b>can</b>.</i></p>`,
+  g: ["My sister ___ a nurse.|is|are|am", "Where ___ your parents from?|are|is|do", "We ___ at home now, we're at work.|aren't|isn't|don't",
+      "She ___ long dark hair.|has got|have got|is got", "___ you got a car?|Have|Are|Do", "I ___ got any brothers.|haven't|hasn't|don't",
+      "He can ___ three languages.|speak|speaks|to speak", "I ___ swim, but I want to learn.|can't|haven't|am not", "___ she drive? — Yes, she can.|Can|Is|Has",
+      "Anna is my friend. ___ is from Spain.|She|Her|He", "This is my brother. Do you know ___?|him|he|his", "We've got a dog. ___ name is Rex.|Its|It's|It",
+      "Tom and Kate are at school. ___ teacher is Mr Brown.|Their|They|Them", "Is this your bag? — Yes, it's ___.|mine|my|me"],
+  f: ["She has got blue eyes.|She have got blue eyes.|She is got blue eyes.", "I can play the piano.|I can to play the piano.|I can playing the piano.", "They aren't at home.|They isn't at home.|They not at home.", "Can he cook?|Does he can cook?|Is he can cook?", "This is her phone.|This is she phone.|This is hers phone.", "Have they got a house?|Do they have got a house?|Has they got a house?"],
+  o: ["Have you got a big family?", "My sister can speak two languages.", "Where is your teacher from?", "He has got a new car.", "Can your mother drive a car?", "Their house is very big."],
+  m: ["Are you from Tashkent?=Yes, I am.", "Have you got a pet?=Yes, I've got a cat.", "Can he swim?=No, he can't.", "Has she got a job?=Yes, she has.", "Whose bag is this?=It's mine."],
+  gv: ["My friends ___ (be) very funny.=are", "Lola ___ (have got) two children.=has got", "___ (be) your father a doctor?=Is", "We ___ (not / have got) a garden.=haven't got", "My brother can ___ (cook) very well.=cook"],
+  tr: ["Мне двадцать лет.=I'm twenty.|I'm twenty years old.|I'm 20.|I'm 20 years old.", "У неё есть сестра.=She has got a sister.|She's got a sister.|She has a sister.", "Ты умеешь плавать?=Can you swim?", "Они не дома.=They aren't at home.|They're not at home.|They aren't home.|They're not home.", "Это его машина.=This is his car.|It's his car.|That's his car.", "Помоги мне, пожалуйста.=Help me, please.|Please help me.|Can you help me, please?|Could you help me, please?"],
+  R: { t: "My English class", x: [
+      "Hello! My name is Malika and I'm twenty-three. I'm from Samarkand, but now I'm in Tashkent. I'm a nurse. I've got a big family: two brothers and a sister. My sister is a student. Her name is Lola. She is tall and slim, and she has got long dark hair and brown eyes.",
+      "Lola and I are in the same English class. There are six students in our group. Our teacher is Mr Brown. He is from London and he is very friendly. He can speak four languages, but he can't speak Uzbek. We help him with Uzbek words, and he helps us with English!",
+      "Kenji is our new friend. He is from Japan and he is a cook. He can cook very good fish, but he can't drive. I've got a small red car, so I sometimes take him home. Kenji hasn't got a car, but he has got a funny dog. Its name is Sushi. It can open the door and bring his shoes!" ],
+    tf: [["Malika is from Samarkand.", "True"], ["Malika has got two sisters.", "False"], ["Lola has got long dark hair.", "True"], ["Mr Brown can speak Uzbek.", "False"], ["Kenji is from Japan.", "True"], ["Kenji has got a red car.", "False"]],
+    mc: [["What is Malika's job?", "She is a nurse.", "She is a teacher.", "She is a cook."], ["How many students are there in the group?", "six", "four", "two"], ["How many languages can Mr Brown speak?", "four", "two", "six"], ["What can't Kenji do?", "drive", "cook", "speak English"], ["Who is Sushi?", "Kenji's dog", "Malika's sister", "a new student"]] },
+  sp: [["Where are you from?", "I'm from Tashkent."], ["Are you a student or have you got a job?", "I'm a student."], ["Have you got any brothers or sisters?", "Yes, I've got a brother. His name is Timur."], ["What does your best friend look like?", "She is tall and she has got long dark hair."], ["What can you do well?", "I can cook and I can sing."], ["What can't you do?", "I can't drive, but I want to learn."], ["Have you got a pet?", "No, I haven't, but my friend has got a cat."], ["How many languages can you speak?", "I can speak three languages."], ["Tell me about your family.", "My family is big. We have got a house and a garden."]],
+  wr: "Напишите о себе и своём друге (6–8 предложений: am / is / are, have got, can, местоимения)|Например: I'm from Tashkent. I've got a sister. Her name is Lola. She can sing very well…" },
+
 ppc: { t: "I've been waiting for ages!", ru: "Present Perfect Continuous: как долго длится действие", unit: "PPC",
   w: ["I've been waiting for an hour.=Я жду уже час.", "How long have you been learning English?=Как долго ты учишь английский?", "She's been working here since May.=Она работает здесь с мая.", "It's been raining all day.=Весь день идёт дождь.", "for ages=целую вечность", "since=с (какого-то момента)", "lately=в последнее время", "recently=недавно", "all morning=всё утро", "tired=уставший", "out of breath=запыхавшийся", "practise=тренироваться", "queue=очередь", "renovate=делать ремонт", "neighbour=сосед", "noise=шум"],
   r: `<p><b>have / has been + глагол-ing</b> — действие началось в прошлом и <b>продолжается до сих пор</b> (или только что закончилось): <i>I <b>have been waiting</b> for an hour.</i></p>
@@ -3898,9 +3928,11 @@ articles: { t: "A cup of tea and the best view", ru: "Артикли a / an / th
 
 // Планы новых учеников: id урока из K_B1 или название урока Камилы (d.t)
 // номера юнитов книги для каждого урока
-const B1_UNITS = { asem: [7, 7, 7, 7, 8, 8, 9, 9, 10, 10, 11, 12, 13, 14, 15], pre: [1, 2, 3, 3, 3, 4, 5, 6, 6, 6, 8, 8] };
-const B1_BOOK = { asem: "Enterprise 2", pre: "Enterprise 3" };
+const B1_UNITS = { nargiza: [1, 1, 2], asem: [7, 7, 7, 7, 8, 8, 9, 9, 10, 10, 11, 12, 13, 14, 15], pre: [1, 2, 3, 3, 3, 4, 5, 6, 6, 6, 8, 8] };
+const B1_BOOK = { nargiza: "Enterprise 2", asem: "Enterprise 2", pre: "Enterprise 3" };
 const B1_PLANS = {
+  // Enterprise 2 с начала: пробный урок без слов, потом юниты 1–2
+  nargiza: ["start", "Every day or right now?", "Last weekend"],
   // Elementary, Enterprise 2 с юнита 7: Present Perfect … Reported speech, Question tags
   asem: ["Have you ever…?", "Have you done it yet?", "When did it happen?", "ppc", "pastperf", "While I was walking…", "passive", "Too tired to go out", "Rules at work", "might", "cond2", "The woman who…", "I enjoy cooking", "reported", "tags"],
   // Pre-Intermediate, Enterprise 3 юниты 1–8
@@ -4788,7 +4820,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Одинаковый порядок на всех устройствах: случайность зависит от ученика, урока и шага
-const APP_VER = "v47";
+const APP_VER = "v48";
 // GitHub Pages: браузер держит страницу до 10 мин — сверяем версию с сервером и при новой перезагружаем в обход кэша
 let newVer = "", verAt = 0;
 function checkVer() {
@@ -4955,7 +4987,7 @@ const teacher = () => store.get("es_teacher", false);
 (function () { // ссылка вида ...?s=diyora или #s=diyora сразу открывает нужного ученика
   // window.FORCE_STUDENT зашивается сборкой в личную ссылку ученика (claude.ai не передаёт ?s= внутрь)
   const m = (location.search + location.hash).match(/[?&#]s=(\w+)/), id = (window.FORCE_STUDENT || (m && m[1]) || "").toLowerCase();
-  if (["nilufar", "artur", "diyora", "kamila", "valentina", "sabrina", "munira", "indira", "jahongir", "asem", "aziza", "asmira", "bekjon", "saliya"].includes(id)) { store.set("es_lock", id); store.set("es_student", id); }
+  if (["nilufar", "artur", "diyora", "kamila", "valentina", "sabrina", "munira", "indira", "jahongir", "asem", "aziza", "asmira", "bekjon", "saliya", "nargiza"].includes(id)) { store.set("es_lock", id); store.set("es_student", id); }
 })();
 function whoView() {
   current = { view: "who" };
@@ -5715,6 +5747,7 @@ Object.assign(STUDENTS, {
   asem: stuB1("Asem", B1A, "Elementary · Unit 7–15 · 15 уроков"),
   // сильный Intermediate: свои уроки и свой Reading/Speaking (lessons_i4.js)
   saliya: Object.assign(stuB1("Saliya", buildI4(), "Intermediate · 24 урока (2 месяца)"), { bank: window.BANK_S }),
+  nargiza: stuB1("Nargiza", buildB1("nargiza"), "Elementary · Unit 1–2 · 3 урока"),
   aziza: stuI("Aziza"), asmira: stuI("Asmira"), bekjon: stuI("Bekjon"),
 });
 // Диёра — как остальные IELTS-ученики (Mock Exam, меню из 5 вкладок)
